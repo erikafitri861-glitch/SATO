@@ -9,9 +9,15 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@material-tailwind/html": "^3.0.0-beta.7",
+    "@material-tailwind/react": "^2.1.10",
+    "@tailwindplus/elements": "^1.0.19",
+    "@zxing/browser": "^0.1.5",
     "next": "16.0.3",
     "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react-dom": "19.2.0",
+    "react-icons": "^5.5.0",
+    "react-spinners": "^0.17.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
