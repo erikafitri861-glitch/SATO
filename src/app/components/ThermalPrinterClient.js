@@ -2,6 +2,9 @@
 
 import { useState, useRef } from "react";
 import { MdLocalPrintshop } from "react-icons/md";
+import Barcode from "react-barcode";
+import { BrowserQRCodeSvgWriter } from "@zxing/library";
+import QRCode from "react-qr-code";
 
 export default function ThermalPrinterClient({
   // optional overrides if you know exact service/characteristic
@@ -14,6 +17,7 @@ export default function ThermalPrinterClient({
   const [connected, setConnected] = useState(false);
   const deviceRef = useRef(null);
   const characteristicRef = useRef(null);
+  const svgQR = useRef();
 
   // Helper: split arraybuffer into chunks (default 512 bytes)
   function chunkArrayBuffer(buffer, chunkSize = 512) {
@@ -24,7 +28,6 @@ export default function ThermalPrinterClient({
     }
     return chunks;
   }
-
   // Connect to Bluetooth device
   async function connectPrinter() {
     try {
@@ -131,7 +134,6 @@ export default function ThermalPrinterClient({
       //   alert("Gagal terhubung: " + (err.message || err));
     }
   }
-
   function onDisconnected() {
     setConnected(false);
     characteristicRef.current = null;
@@ -139,7 +141,6 @@ export default function ThermalPrinterClient({
     setDeviceName(null);
     // alert("Printer terputus");
   }
-
   async function disconnectPrinter() {
     try {
       const device = deviceRef.current;
@@ -155,15 +156,16 @@ export default function ThermalPrinterClient({
       onDisconnected();
     }
   }
-
   // Low-level write helper with chunking
   async function writeRaw(dataBuffer) {
+    console.log("writeRaw", dataBuffer);
     const char = characteristicRef.current;
     if (!char) throw new Error("Printer belum terhubung");
 
     const chunks = chunkArrayBuffer(dataBuffer, 128); // conservative chunk size
     for (const chunk of chunks) {
-      // writeValue accepts ArrayBuffer or TypedArray
+      // writeValue accepts ArrayBuffer or TypedArra
+      console.log("chunk", chunk);
       await char.writeValue(chunk);
       // small delay can help with some printers
       await new Promise((res) => setTimeout(res, 20));
@@ -189,41 +191,159 @@ export default function ThermalPrinterClient({
     }
   }
 
-  // Print Code128 barcode using common ESC/POS sequences
-  async function printBarcodeCode128(value) {
-    try {
-      const ESC = "\x1B";
-      const GS = "\x1D";
-      const LF = "\x0A";
+  function resizeImageData(imgBitmap, targetWidth) {
+    const scale = targetWidth / imgBitmap.width;
+    const canvas = new OffscreenCanvas(targetWidth, imgBitmap.height * scale);
+    const ctx = canvas.getContext("2d");
 
-      // Set HRI position (below barcode)
-      // GS H n -> n = 0 none, 1 above, 2 below, 3 both
-      const setHri = GS + "H" + "\x02";
-      // Set barcode height
-      const setHeight = GS + "h" + String.fromCharCode(100); // height 100
-      // Set barcode width
-      const setWidth = GS + "w" + "\x02"; // module width
-      // Print Code128: GS k 73 n data
-      // Some printers accept GS k 73 + length + data
-      const prefix = GS + "k" + "\x49"; // 0x49 = 'I' for Code128 in some firmwares
+    ctx.drawImage(
+      imgBitmap,
+      0,
+      0,
+      imgBitmap.width,
+      imgBitmap.height,
+      0,
+      0,
+      targetWidth,
+      imgBitmap.height * scale
+    );
 
-      // Many printers require special wrapper for Code128. We'll use a generic approach:
-      const init = ESC + "@";
-      let body = init + setHri + setHeight + setWidth;
-
-      // For this generic attempt, use GS k m n data where m=73 (I)
-      // Prepend length byte (n)
-      const encoder = new TextEncoder();
-      const dataBytes = encoder.encode(value);
-      const n = String.fromCharCode(dataBytes.length);
-      body += GS + "k" + "\x49" + n + value + LF + "\n\n";
-
-      await writeRaw(new TextEncoder().encode(body).buffer);
-    } catch (err) {
-      console.error("printBarcode:", err);
-      alert("Gagal print barcode: " + err.message);
-    }
+    return canvas;
   }
+
+  async function pngToEscPos(pngBuffer, printWidth = 128) {
+    // --- Decode PNG ---
+    const blob = new Blob([pngBuffer], { type: "image/png" });
+    const imgBitmap = await createImageBitmap(blob);
+
+    // --- Resize supaya pas print area ---
+    const canvas = resizeImageData(imgBitmap, printWidth);
+    const ctx = canvas.getContext("2d");
+
+    const width = canvas.width / 4;
+    const height = canvas.height / 4;
+
+    const imgData = ctx.getImageData(0, 0, width, height);
+    const pixels = imgData.data;
+
+    const bytesPerRow = Math.ceil(width / 8);
+    const totalSize = bytesPerRow * height;
+
+    const raster = new Uint8Array(totalSize);
+    let offset = 0;
+
+    // --- Convert bitmap ke 1-bit ---
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const r = pixels[i];
+        const g = pixels[i + 1];
+        const b = pixels[i + 2];
+
+        const v = (r + g + b) / 3;
+        const bit = v < 128 ? 1 : 0;
+
+        if (bit) {
+          raster[offset + (x >> 3)] |= 0x80 >> (x & 7);
+        }
+      }
+      offset += bytesPerRow;
+    }
+
+    // --- ESC/POS header GS v 0 ---
+    const header = new Uint8Array([
+      0x1d,
+      0x76,
+      0x30,
+      0x00,
+      bytesPerRow & 0xff,
+      (bytesPerRow >> 8) & 0xff,
+      height & 0xff,
+      (height >> 8) & 0xff,
+    ]);
+
+    // gabungkan
+    const final = new Uint8Array(header.length + raster.length);
+    final.set(header, 0);
+    final.set(raster, header.length);
+
+    return final;
+  }
+
+  const svgToArrayBuffer = async (svgElement) => {
+    // 1. Serialize SVG ke string
+    const svgString = new XMLSerializer().serializeToString(svgElement);
+    // 2. SVG string → Blob
+    const blob = new Blob([svgString], { type: "image/svg+xml" });
+    // 3. Blob → Object URL
+    const url = URL.createObjectURL(blob);
+    // 4. Load menjadi Image
+    const img = await new Promise((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.src = url;
+    });
+    // 5. Render ke Canvas
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+
+    ctx.drawImage(img, 0, 0);
+    // 6. Canvas → PNG ArrayBuffer
+    const arrayBuffer = await new Promise((resolve) =>
+      canvas.toBlob(async (blob) => {
+        const buffer = await blob.arrayBuffer();
+        resolve(buffer);
+      }, "image/png")
+    );
+
+    return arrayBuffer;
+  };
+  async function printBarcodeQr() {
+    const svgElement = svgQR.current.querySelector("svg");
+    const buf = await svgToArrayBuffer(svgElement);
+
+    //await writeRaw(buf);
+    const dataQRBuffer = await pngToEscPos(buf, 128);
+    await writeRaw(dataQRBuffer);
+  }
+  // // Print Code128 barcode using common ESC/POS sequences
+  // async function printBarcodeCode128(value) {
+  //   try {
+  //     const ESC = "\x1B";
+  //     const GS = "\x1D";
+  //     const LF = "\x0A";
+
+  //     // Set HRI position (below barcode)
+  //     // GS H n -> n = 0 none, 1 above, 2 below, 3 both
+  //     const setHri = GS + "H" + "\x02";
+  //     // Set barcode height
+  //     const setHeight = GS + "h" + String.fromCharCode(100); // height 100
+  //     // Set barcode width
+  //     const setWidth = GS + "w" + "\x02"; // module width
+  //     // Print Code128: GS k 73 n data
+  //     // Some printers accept GS k 73 + length + data
+  //     const prefix = GS + "k" + "\x49"; // 0x49 = 'I' for Code128 in some firmwares
+
+  //     // Many printers require special wrapper for Code128. We'll use a generic approach:
+  //     const init = ESC + "@";
+  //     let body = init + setHri + setHeight + setWidth;
+
+  //     // For this generic attempt, use GS k m n data where m=73 (I)
+  //     // Prepend length byte (n)
+  //     const encoder = new TextEncoder();
+  //     const dataBytes = encoder.encode(value);
+  //     const n = String.fromCharCode(dataBytes.length);
+  //     body += GS + "k" + "\x49" + n + value + LF + "\n\n";
+
+  //     console.log("print arcode", new TextEncoder().encode(body).buffer);
+  //     await writeRaw(new TextEncoder().encode(body).buffer);
+  //   } catch (err) {
+  //     console.error("printBarcode:", err);
+  //     alert("Gagal print barcode: " + err.message);
+  //   }
+  // }
 
   return (
     <div className="w-full border-1 border-gray-400 bg-gray-50 p-2 rounded-lg">
@@ -271,7 +391,9 @@ export default function ThermalPrinterClient({
           if (!connected) return alert("Printer belum terhubung");
           await printBarcodeCode128(value);
         }}
+        svgQR={svgQR}
         hasilScan={hasilScan}
+        printBarcodeQr={printBarcodeQr}
         handleButton={handleButton}
         connected={connected}
       />
@@ -282,30 +404,24 @@ export default function ThermalPrinterClient({
 // Small child component for UI controls
 function PrintControls({
   hasilScan,
+  svgQR,
   handleButton,
   onPrintText,
   onPrintBarcode,
+  printBarcodeQr,
   connected,
 }) {
-  const [text, setText] = useState("Hello from Web Bluetooth!");
-  const [barcode, setBarcode] = useState("1234567890");
-
   return (
     <div className="mt-4">
+      <div className="hidden" ref={svgQR}>
+        <QRCode value={hasilScan} size={128} />
+      </div>
       <div className="flex flex-col gap-2">
-        {/* //*Display buat yang mau diprint nanti */}
-        {/* <label>Text to print:</label>
-  
-        <textarea
-          rows={4}
-          value={hasilScan}
-          onChange={(e) => setText(e.target.value)}
-          style={{ width: "100%" }}
-        /> */}
-
         <button
           className="rounded-lg p-2 bg-yellow-400 text-black text-2xl font-bold h-20 flex flex-row items-center justify-center shadow-sm gap-4"
-          onClick={() => onPrintText(hasilScan)}
+          //onClick={() => onPrintText(hasilScan)}
+          //onClick={() => onPrintBarcode(hasilScan)}
+          onClick={() => printBarcodeQr(hasilScan)}
           disabled={!connected}
         >
           <MdLocalPrintshop size={40} />
