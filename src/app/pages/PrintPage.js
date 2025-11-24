@@ -1,23 +1,24 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import ThermalPrinterClient from "../components/ThermalPrinterClient";
 import DialogBarcodeScanner from "../components/DialogBarcodeScanner";
 import { FaRegCheckCircle } from "react-icons/fa";
 import { FaCheck } from "react-icons/fa";
 import { FaRegTimesCircle } from "react-icons/fa";
 import { FaTimes } from "react-icons/fa";
-// import soundGagal from "../assets/gagal.mp3";
-// import soundBerhasil from "../assets/berhasil.mp3";
 
 export default function PrintPage({ hasilScan, handleButton }) {
+  const sfxGagal = new Audio("/assets/gagal1.mp3");
+  const sfxBerhasil = new Audio("/assets/berhasil.mp3");
+
   const emptyButttonScan = {
     isOpen: false,
     scanType: "",
   };
-
   const initialState = {
     buttonScan: emptyButttonScan,
     isStart: false,
+    isDisabledPrint: true,
     hasilScanNumber: "",
     numberStart: null,
     numberEnd: null,
@@ -27,6 +28,7 @@ export default function PrintPage({ hasilScan, handleButton }) {
     {
       buttonScan,
       isStart,
+      isDisabledPrint,
       hasilScanNumber,
       numberStart,
       numberEnd,
@@ -59,6 +61,10 @@ export default function PrintPage({ hasilScan, handleButton }) {
         }));
       }
     }
+
+    if (numberStart !== null && numberEnd !== null) {
+      setState((prev) => ({ ...prev, isDisabledPrint: false }));
+    }
   }, [hasilScanNumber, hasilScan, isStart, scanResult]);
 
   const handleButtonScan = (status, attribute) => {
@@ -71,7 +77,9 @@ export default function PrintPage({ hasilScan, handleButton }) {
     }));
   };
 
-  const handleOpen = () =>
+  const handleOpen = () => {
+    // sfxBerhasil.pause();
+    // sfxGagal.pause();
     setState((prev) => ({
       ...prev,
       buttonScan: {
@@ -82,6 +90,7 @@ export default function PrintPage({ hasilScan, handleButton }) {
       hasilScanNumber: "",
       scanResult: null,
     }));
+  };
 
   const handleScan = (value) => {
     setState((prev) => ({
@@ -93,6 +102,7 @@ export default function PrintPage({ hasilScan, handleButton }) {
 
   const getScanResultDisplay = () => {
     if (scanResult === "success") {
+      sfxBerhasil.play();
       return (
         <div className="flex flex-col items-center justify-center gap-2">
           <div className="p-4 w-fit bg-green-100 border-2 border-green-700 rounded-full">
@@ -106,6 +116,7 @@ export default function PrintPage({ hasilScan, handleButton }) {
         </div>
       );
     } else if (scanResult === "error") {
+      sfxGagal.play();
       return (
         <div className="flex flex-col items-center justify-center gap-2">
           <div className="p-4 w-fit bg-red-100 border-2 border-red-700 rounded-full">
@@ -126,6 +137,8 @@ export default function PrintPage({ hasilScan, handleButton }) {
   console.log("hasilScanNumber:", hasilScanNumber);
   return (
     <div className="flex flex-col items-center justify-center text-black px-6 gap-3">
+      {/* <audio ref={sfxBerhasil} src={soundBerhasil} />
+      <audio ref={sfxGagal} src={soundGagal} /> */}
       <div
         id="form"
         className="w-full h-auto rounded-lg flex flex-col items-start justify-center gap-2"
@@ -197,8 +210,9 @@ export default function PrintPage({ hasilScan, handleButton }) {
               <p className="text-xl font-semibold px-3">{numberEnd}</p>
             ) : (
               <button
-                className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-sm w-full"
+                className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-sm w-full disabled:bg-zinc-200"
                 onClick={() => handleButtonScan(true, "end")}
+                disabled={numberStart === null ? true : false}
               >
                 Scan end number
               </button>
@@ -219,7 +233,10 @@ export default function PrintPage({ hasilScan, handleButton }) {
       <div className="w-full absolute bottom-20 px-4">
         <ThermalPrinterClient
           hasilScan={hasilScan}
+          numberStart={numberStart}
+          numberEnd={numberEnd}
           handleButton={handleButton}
+          isDisabledPrint={isDisabledPrint}
         />
       </div>
     </div>
