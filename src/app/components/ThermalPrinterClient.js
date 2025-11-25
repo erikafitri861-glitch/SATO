@@ -180,51 +180,56 @@ export default function ThermalPrinterClient({
 
   //* Konfigurasi print barcode 2d QR Code:
   //* ubah value ke QR Code SVG > Blob > arrayBuffer > ESC/POS
-  function resizeImageData(imgBitmap, targetWidth) {
-    const canvas = new OffscreenCanvas(targetWidth, targetWidth);
+  function resizeImageData(imgBitmap, qrSize, printerWidth) {
+    const canvasHeigth = qrSize + 80;
+
+    const canvas = new OffscreenCanvas(printerWidth, canvasHeigth);
     const ctx = canvas.getContext("2d");
 
     ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, targetWidth, targetWidth);
+    ctx.fillRect(0, 0, printerWidth, canvasHeigth);
 
-    ctx.drawImage(imgBitmap, 0, 0, targetWidth, targetWidth);
+    const x = (printerWidth - qrSize) / 2;
+    const y = 20;
+
+    //ctx.drawImage(imgBitmap, 0, 0, printerWidth, printerWidth);
+    ctx.drawImage(imgBitmap, x, y, qrSize, qrSize);
 
     return canvas;
   }
-  async function pngToEscPos(pngBuffer, printWidth) {
-    // --- Decode PNG ---
+  async function pngToEscPos(pngBuffer, printWidth = 384) {
+    // Decode PNG → ImageBitmap
     const blob = new Blob([pngBuffer], { type: "image/png" });
     const imgBitmap = await createImageBitmap(blob);
 
-    // --- Resize supaya pas print area ---
-    const canvas = resizeImageData(imgBitmap, printWidth);
+    // Resize (gunakan printWidth SEBENARNYA)
+    const canvas = resizeImageData(imgBitmap, 50, printWidth);
+    console.log("return canvas:", canvas);
 
     const ctx = canvas.getContext("2d");
     const width = canvas.width;
     const height = canvas.height;
+    // const height = 300;
 
-    const imgData = ctx.getImageData(0, 0, width, height);
-    const pixels = imgData.data;
+    const imgData = ctx.getImageData(0, 0, width, height).data;
 
     const bytesPerRow = Math.ceil(width / 8);
-    const totalSize = bytesPerRow * height;
-
-    const raster = new Uint8Array(totalSize);
-    let offset = 0;
-
-    // --- Convert bitmap ke 1-bit ---
-
+    const raster = new Uint8Array(bytesPerRow * height);
+    console.log("bytesPerRow :", bytesPerRow);
+    console.log("Height :", height);
+    // Encode ke 1-bit monochrome
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-        const grayscale = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
-        const bit = grayscale < 128 ? 1 : 0;
+        const idx = (y * width + x) * 4;
+        const gray = (imgData[idx] + imgData[idx + 1] + imgData[idx + 2]) / 3;
 
-        if (bit) {
+        if (gray < 140) {
           raster[y * bytesPerRow + (x >> 3)] |= 0x80 >> (x & 7);
         }
       }
     }
+
+    // ESC/POS raster header
     const header = new Uint8Array([
       0x1d,
       0x76,
@@ -237,8 +242,9 @@ export default function ThermalPrinterClient({
     ]);
 
     const final = new Uint8Array(header.length + raster.length);
-    final.set(header, 0);
+    final.set(header);
     final.set(raster, header.length);
+
     return final;
   }
 
@@ -277,15 +283,15 @@ export default function ThermalPrinterClient({
   async function onPrintBarcodeQr() {
     const svgElement = svgQR.current.querySelector("svg");
     const buf = await svgToArrayBuffer(svgElement);
-    const printWidth = 128; //*panjang printer 8cm
+    const printWidth = 576; //*panjang printer 8cm
     //await writeRaw(buf);
     const dataQRBuffer = await pngToEscPos(buf, printWidth);
 
-    for (let i = numberStart; i <= numberEnd; i++) {
-      console.log("perulangan datascan cihuuy", i);
-    }
+    // for (let i = numberStart; i <= numberEnd; i++) {
+    //   console.log("perulangan datascan cihuuy", i);
+    // }
 
-    // await writeRaw(dataQRBuffer);
+    await writeRaw(dataQRBuffer);
   }
   //* Handle onClick klo mau print text
   // async function printText(text) {
@@ -392,7 +398,7 @@ export default function ThermalPrinterClient({
             //onClick={() => onPrintText(hasilScan)}
             //onClick={() => onPrintBarcode(hasilScan)}
             onClick={() => onPrintBarcodeQr()}
-            disabled={isDisabledPrint && !connected}
+            disabled={isDisabledPrint || !connected}
             //disabled={isDisabledPrint}
           >
             <MdLocalPrintshop size={40} />

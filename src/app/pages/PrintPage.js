@@ -134,7 +134,6 @@ export default function PrintPage({ hasilScan, handleButton }) {
     return null;
   };
 
-  console.log("hasilScanNumber:", hasilScanNumber);
   return (
     <div className="flex flex-col items-center justify-center text-black px-6 gap-3">
       {/* <audio ref={sfxBerhasil} src={soundBerhasil} />
