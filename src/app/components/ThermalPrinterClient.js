@@ -290,7 +290,6 @@ export default function ThermalPrinterClient({
 
       const svgElement = svgQR.current.querySelector("svg");
       const buf = await svgToArrayBuffer(svgElement);
-      //*panjang printer 8cm
       //await writeRaw(buf);
       const dataQRBuffer = await pngToEscPos(buf);
 
