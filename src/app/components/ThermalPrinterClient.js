@@ -20,10 +20,10 @@ export default function ThermalPrinterClient({
   const characteristicRef = useRef(null);
   const svgQR = useRef();
 
-  useEffect(() => {
-    console.log(numberStart, toString(numberStart));
-    setDataBarcodePrint(hasilScan);
-  }, [numberStart]);
+  // useEffect(() => {
+  //   console.log(numberStart, toString(numberStart));
+  //   setDataBarcodePrint(hasilScan);
+  // }, [numberStart]);
 
   //* Konfigurasi koneksi ke printer dengan blutut
   async function connectPrinter() {
