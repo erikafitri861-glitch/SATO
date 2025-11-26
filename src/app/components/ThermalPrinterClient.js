@@ -284,17 +284,19 @@ export default function ThermalPrinterClient({
 
   //* Hanlde onCLick klo mau print Barcode
   async function onPrintBarcodeQr() {
-    const svgElement = svgQR.current.querySelector("svg");
-    const buf = await svgToArrayBuffer(svgElement);
-    //*panjang printer 8cm
-    //await writeRaw(buf);
-    const dataQRBuffer = await pngToEscPos(buf);
-
+    //*setPerulangan dataBarcodePrint
     for (let i = numberStart; i <= numberEnd; i++) {
       console.log("perulangan datascan cihuuy", i);
-    }
 
-    // await writeRaw(dataQRBuffer);
+      const svgElement = svgQR.current.querySelector("svg");
+      const buf = await svgToArrayBuffer(svgElement);
+      //*panjang printer 8cm
+      //await writeRaw(buf);
+      const dataQRBuffer = await pngToEscPos(buf);
+
+      // await writeRaw(dataQRBuffer);
+      setDataBarcodePrint(i + 1);
+    }
   }
   //* Handle onClick klo mau print text
   // async function printText(text) {
