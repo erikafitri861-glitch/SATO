@@ -168,42 +168,45 @@ export default function ThermalPrinterClient({
     const char = characteristicRef.current;
     if (!char) throw new Error("Printer belum terhubung");
 
-    const chunks = chunkArrayBuffer(dataBuffer, 128); // conservative chunk size
+    const chunks = chunkArrayBuffer(dataBuffer, 512);
     for (const chunk of chunks) {
-      // writeValue accepts ArrayBuffer or TypedArra
       console.log("chunk", chunk);
       await char.writeValue(chunk);
-      // small delay can help with some printers
-      await new Promise((res) => setTimeout(res, 20));
+      await new Promise((res) => setTimeout(res, 35));
     }
   }
 
   //* Konfigurasi print barcode 2d QR Code:
   //* ubah value ke QR Code SVG > Blob > arrayBuffer > ESC/POS
   function resizeImageData(imgBitmap, qrSize, printerWidth) {
-    const canvasHeigth = qrSize + 80;
+    //*fixed printer height dan width
+    // const printerWidth = 576;
+    // const printerHeigth = 400;
 
-    const canvas = new OffscreenCanvas(printerWidth, canvasHeigth);
+    const canvas = new OffscreenCanvas(printerWidth, qrSize);
     const ctx = canvas.getContext("2d");
 
     ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, printerWidth, canvasHeigth);
+    ctx.fillRect(0, 0, printerWidth, qrSize);
+
+    console.log("printWidth qrsizeze :", printerWidth, qrSize);
 
     const x = (printerWidth - qrSize) / 2;
-    const y = 20;
+    // const y = (printerHeigth - qrSize) / 2;
 
     //ctx.drawImage(imgBitmap, 0, 0, printerWidth, printerWidth);
-    ctx.drawImage(imgBitmap, x, y, qrSize, qrSize);
+    ctx.drawImage(imgBitmap, x, 0, qrSize, qrSize);
 
     return canvas;
   }
-  async function pngToEscPos(pngBuffer, printWidth = 384) {
+
+  async function pngToEscPos(pngBuffer) {
     // Decode PNG → ImageBitmap
     const blob = new Blob([pngBuffer], { type: "image/png" });
     const imgBitmap = await createImageBitmap(blob);
 
     // Resize (gunakan printWidth SEBENARNYA)
-    const canvas = resizeImageData(imgBitmap, 50, printWidth);
+    const canvas = resizeImageData(imgBitmap, 200, 384);
     console.log("return canvas:", canvas);
 
     const ctx = canvas.getContext("2d");
@@ -223,7 +226,7 @@ export default function ThermalPrinterClient({
         const idx = (y * width + x) * 4;
         const gray = (imgData[idx] + imgData[idx + 1] + imgData[idx + 2]) / 3;
 
-        if (gray < 140) {
+        if (gray < 128) {
           raster[y * bytesPerRow + (x >> 3)] |= 0x80 >> (x & 7);
         }
       }
@@ -242,7 +245,7 @@ export default function ThermalPrinterClient({
     ]);
 
     const final = new Uint8Array(header.length + raster.length);
-    final.set(header);
+    final.set(header, 0);
     final.set(raster, header.length);
 
     return final;
@@ -283,15 +286,15 @@ export default function ThermalPrinterClient({
   async function onPrintBarcodeQr() {
     const svgElement = svgQR.current.querySelector("svg");
     const buf = await svgToArrayBuffer(svgElement);
-    const printWidth = 576; //*panjang printer 8cm
+    //*panjang printer 8cm
     //await writeRaw(buf);
-    const dataQRBuffer = await pngToEscPos(buf, printWidth);
+    const dataQRBuffer = await pngToEscPos(buf);
 
-    // for (let i = numberStart; i <= numberEnd; i++) {
-    //   console.log("perulangan datascan cihuuy", i);
-    // }
+    for (let i = numberStart; i <= numberEnd; i++) {
+      console.log("perulangan datascan cihuuy", i);
+    }
 
-    await writeRaw(dataQRBuffer);
+    // await writeRaw(dataQRBuffer);
   }
   //* Handle onClick klo mau print text
   // async function printText(text) {
@@ -389,7 +392,7 @@ export default function ThermalPrinterClient({
       <div className="mt-4">
         {dataBarcodePrint === null ? null : (
           <div className="hidden" ref={svgQR}>
-            <QRCode value={dataBarcodePrint} size={128} />
+            <QRCode value={dataBarcodePrint} size={200} />
           </div>
         )}
         <div className="flex flex-col gap-2">
