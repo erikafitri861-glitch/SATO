@@ -1,0 +1,54 @@
+//* Handle onClick klo mau print text
+// async function printText(text) {
+//   try {
+//     // ESC @ -> initialize
+//     const ESC = "\x1B";
+//     const init = ESC + "@";
+
+//     // add line feed at end
+//     const content = init + text + "\n\n\n";
+
+//     const encoder = new TextEncoder(); // UTF-8
+//     const data = encoder.encode(content);
+//     await writeRaw(data.buffer);
+//   } catch (err) {
+//     console.error("printText:", err);
+//     alert("Gagal print: " + err.message);
+//   }
+// }
+//* Hanlde onCLick klo mau print barcode 1d
+// async function printBarcodeCode128(value) {
+//   try {
+//     const ESC = "\x1B";
+//     const GS = "\x1D";
+//     const LF = "\x0A";
+
+//     // Set HRI position (below barcode)
+//     // GS H n -> n = 0 none, 1 above, 2 below, 3 both
+//     const setHri = GS + "H" + "\x02";
+//     // Set barcode height
+//     const setHeight = GS + "h" + String.fromCharCode(100); // height 100
+//     // Set barcode width
+//     const setWidth = GS + "w" + "\x02"; // module width
+//     // Print Code128: GS k 73 n data
+//     // Some printers accept GS k 73 + length + data
+//     const prefix = GS + "k" + "\x49"; // 0x49 = 'I' for Code128 in some firmwares
+
+//     // Many printers require special wrapper for Code128. We'll use a generic approach:
+//     const init = ESC + "@";
+//     let body = init + setHri + setHeight + setWidth;
+
+//     // For this generic attempt, use GS k m n data where m=73 (I)
+//     // Prepend length byte (n)
+//     const encoder = new TextEncoder();
+//     const dataBytes = encoder.encode(value);
+//     const n = String.fromCharCode(dataBytes.length);
+//     body += GS + "k" + "\x49" + n + value + LF + "\n\n";
+
+//     console.log("print arcode", new TextEncoder().encode(body).buffer);
+//     await writeRaw(new TextEncoder().encode(body).buffer);
+//   } catch (err) {
+//     console.error("printBarcode:", err);
+//     alert("Gagal print barcode: " + err.message);
+//   }
+// }
