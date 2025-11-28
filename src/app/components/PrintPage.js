@@ -1,21 +1,22 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import ThermalPrinterClient from "../components/ThermalPrinterClient";
-import DialogBarcodeScanner from "../components/DialogBarcodeScanner";
+import ThermalPrinterClient from "./ThermalPrinterClient";
+import DialogBarcodeScanner from "./DialogBarcodeScanner";
 import { FaRegCheckCircle } from "react-icons/fa";
 import { FaCheck } from "react-icons/fa";
 import { FaRegTimesCircle } from "react-icons/fa";
 import { FaTimes } from "react-icons/fa";
 
-export default function PrintPage({ hasilScan, handleButton }) {
-  const sfxGagal = new Audio("/assets/gagal1.mp3");
-  const sfxBerhasil = new Audio("/assets/berhasil.mp3");
+export default function PrintPage(handleButton) {
+  const sfxGagal = new Audio("../../assets/gagal1.mp3");
+  const sfxBerhasil = new Audio("../../assets/berhasil.mp3");
 
   const emptyButttonScan = {
     isOpen: false,
     scanType: "",
   };
   const initialState = {
+    noWo: null,
     buttonScan: emptyButttonScan,
     isStart: false,
     isDisabledPrint: true,
@@ -26,6 +27,7 @@ export default function PrintPage({ hasilScan, handleButton }) {
   };
   const [
     {
+      noWo,
       buttonScan,
       isStart,
       isDisabledPrint,
@@ -39,7 +41,7 @@ export default function PrintPage({ hasilScan, handleButton }) {
 
   useEffect(() => {
     if (hasilScanNumber !== "" && !isStart && scanResult === null) {
-      if (hasilScan === hasilScanNumber) {
+      if (noWo === hasilScanNumber) {
         setState((prev) => {
           const updates = {
             ...prev,
@@ -65,7 +67,7 @@ export default function PrintPage({ hasilScan, handleButton }) {
     if (numberStart !== null && numberEnd !== null) {
       setState((prev) => ({ ...prev, isDisabledPrint: false }));
     }
-  }, [hasilScanNumber, hasilScan, isStart, scanResult]);
+  }, [hasilScanNumber, noWo, isStart, scanResult]);
 
   const handleButtonScan = (status, attribute) => {
     setState((prev) => ({
@@ -150,36 +152,53 @@ export default function PrintPage({ hasilScan, handleButton }) {
             <p className="text-xl">:</p>
           </div>
           <div className="col-span-6">
-            <p className="text-xl font-semibold bg-yellow-300 rounded-lg px-3 w-fit">
-              {hasilScan}
-            </p>
+            {noWo ? (
+              <p className="text-xl font-semibold bg-yellow-300 rounded-lg px-3 w-fit">
+                {noWo}
+              </p>
+            ) : (
+              <button
+                className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-md w-full"
+                onClick={() => handleButtonScan(true, "start")}
+              >
+                Scan WO Number
+              </button>
+            )}
           </div>
         </div>
         <div className="grid grid-cols-12 w-full">
           <div className="col-span-5">
-            <p className="text-xl">Item Code</p>
+            <p className="text-xl">Color</p>
           </div>
           <div className="col-span-1">
             <p className="text-xl">:</p>
           </div>
           <div className="col-span-6">
-            <p className="text-xl font-semibold px-3">TA50-X02</p>
+            {noWo ? (
+              <p className="text-xl font-semibold px-3">TA50-X02</p>
+            ) : (
+              <p className="text-xl font-semibold px-3"> - </p>
+            )}
           </div>
         </div>
         <div className="grid grid-cols-12 w-full">
           <div className="col-span-5">
-            <p className="text-xl">Qty KG</p>
+            <p className="text-xl">Lot</p>
           </div>
           <div className="col-span-1">
             <p className="text-xl">:</p>
           </div>
           <div className="col-span-6">
-            <p className="text-xl font-semibold px-3">1.500</p>
+            {noWo ? (
+              <p className="text-xl font-semibold px-3">1.500</p>
+            ) : (
+              <p className="text-xl font-semibold px-3"> - </p>
+            )}
           </div>
         </div>
         <div className="grid grid-cols-12 w-full">
           <div className="col-span-5">
-            <p className="text-xl">Start</p>
+            <p className="text-xl">Start Bag</p>
           </div>
           <div className="col-span-1">
             <p className="text-xl">:</p>
@@ -189,17 +208,18 @@ export default function PrintPage({ hasilScan, handleButton }) {
               <p className="text-xl font-semibold px-3"> {numberStart}</p>
             ) : (
               <button
-                className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-md w-full"
+                className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-md w-full disabled:bg-zinc-200"
                 onClick={() => handleButtonScan(true, "start")}
+                disabled={noWo === null ? true : false}
               >
-                Scan start number
+                Scan Start Number
               </button>
             )}
           </div>
         </div>
         <div className="grid grid-cols-12 w-full">
           <div className="col-span-5">
-            <p className="text-xl">End</p>
+            <p className="text-xl">End Bag</p>
           </div>
           <div className="col-span-1">
             <p className="text-xl">:</p>
@@ -213,31 +233,47 @@ export default function PrintPage({ hasilScan, handleButton }) {
                 onClick={() => handleButtonScan(true, "end")}
                 disabled={numberStart === null ? true : false}
               >
-                Scan end number
+                Scan End Number
               </button>
+            )}
+          </div>
+        </div>
+        <div className="grid grid-cols-12 w-full">
+          <div className="col-span-5">
+            <p className="text-xl">Next Bag</p>
+          </div>
+          <div className="col-span-1">
+            <p className="text-xl">:</p>
+          </div>
+          <div className="col-span-6">
+            {numberEnd ? (
+              <p className="text-xl font-semibold px-3">41</p>
+            ) : (
+              <p className="text-xl font-semibold px-3"> - </p>
             )}
           </div>
         </div>
       </div>
 
-      <DialogBarcodeScanner
-        open={buttonScan.isOpen}
-        handler={handleOpen}
-        scanType={buttonScan.scanType}
-        handleScan={handleScan}
-        isStart={isStart}
-        scanResultDisplay={getScanResultDisplay()}
-      />
-
-      <div className="w-full absolute bottom-20 px-4">
+      <div className="w-full">
         <ThermalPrinterClient
-          hasilScan={hasilScan}
+          noWo={noWo}
           numberStart={numberStart}
           numberEnd={numberEnd}
           handleButton={handleButton}
           isDisabledPrint={isDisabledPrint}
         />
       </div>
+      {buttonScan.isOpen ? (
+        <DialogBarcodeScanner
+          open={buttonScan.isOpen}
+          handler={handleOpen}
+          scanType={buttonScan.scanType}
+          handleScan={handleScan}
+          isStart={isStart}
+          scanResultDisplay={getScanResultDisplay()}
+        />
+      ) : null}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import BarcodeScanner from "./components/BarcodeScanner";
 import Footer from "./components/Footer";
-import PrintPage from "./pages/PrintPage";
+import PrintPage from "./components/PrintPage Ori";
 
 import { useState } from "react";
 

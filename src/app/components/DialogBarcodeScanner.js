@@ -18,7 +18,7 @@ export default function DialogBarcodeScanner({
   scanResultDisplay,
 }) {
   return (
-    <div className="my-auto h-screen flex flex-col items-center justify-center">
+    <div className={`my-auto flex flex-col items-center justify-center`}>
       {open && (
         <div
           onClick={handler}

@@ -205,13 +205,9 @@ export default function ThermalPrinterClient({
 
   console.log("dataBarcodePrint", dataBarcodePrint);
   return (
-    <div className="w-full border-1 border-gray-400 bg-gray-50 p-2 rounded-lg">
+    <div className="w-full border-t-1 border-b-1 border-gray-400 bg-gray-50 p-2">
       <div className="flex flex-row items-center gap-2">
         <p className="text-lg">Printer : </p>
-        <p className="text-lg font-medium">{deviceName ?? "-"}</p>
-      </div>
-      <div className="flex flex-row items-center gap-2">
-        <p className="text-lg">Status : </p>
         <div
           className={`${
             connected ? "bg-green-500" : "bg-red-500"
@@ -225,37 +221,29 @@ export default function ThermalPrinterClient({
 
       {!connected ? (
         <button
-          className="rounded-lg px-2 py-1 w-full mt-2 mb-4 bg-blue-400 shadow-sm text-white font-semibold"
+          className="rounded-lg px-2 py-1 w-full mt-2 bg-blue-400 shadow-sm text-white font-semibold"
           onClick={connectPrinter}
         >
           Connect to Printer
         </button>
       ) : (
         <button
-          className="rounded-lg px-2 py-1 w-full mt-2 mb-4 bg-red-500 text-white"
+          className="rounded-lg px-2 py-1 w-full mt-2 bg-red-500 text-white"
           onClick={disconnectPrinter}
         >
           Disconnect Printer
         </button>
       )}
 
-      <hr />
-
       <div className="mt-4">
         <div className="flex flex-col gap-2">
           <button
-            className="rounded-lg p-2 bg-yellow-400 text-black text-2xl font-bold h-20 flex flex-row items-center justify-center shadow-sm gap-4 disabled:bg-zinc-200 disabled:shadow-none"
+            className="rounded-lg p-2 bg-yellow-400 text-black text-2xl font-bold h-15 flex flex-row items-center justify-center shadow-sm gap-4 disabled:bg-zinc-200 disabled:shadow-none"
             onClick={() => onPrintBarcodeQr()}
             disabled={isDisabledPrint || !connected}
           >
-            <MdLocalPrintshop size={40} />
+            <MdLocalPrintshop size={30} />
             Print
-          </button>
-          <button
-            className="border-1 rounded-lg p-2 text-red-500 border-red-500"
-            onClick={() => handleButton()}
-          >
-            Kembali
           </button>
         </div>
       </div>
