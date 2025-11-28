@@ -205,7 +205,7 @@ export default function ThermalPrinterClient({
 
   console.log("dataBarcodePrint", dataBarcodePrint);
   return (
-    <div className="w-full border-t-1 border-b-1 border-gray-400 bg-gray-50 p-2">
+    <div className="w-full border-t-1 p-2">
       <div className="flex flex-row items-center gap-2">
         <p className="text-lg">Printer : </p>
         <div

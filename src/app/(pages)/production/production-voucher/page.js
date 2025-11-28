@@ -34,7 +34,6 @@ export default function page() {
       <Navbar />
       <div id="content" className={styleContent}>
         {/* <UserID /> */}
-
         <div id="Menu" className="flex flex-col gap-3">
           <div className={styleHeaderPage}>
             <p className={styleTextHeaderPage}>ISSUE PRODUCTION VOUCHER</p>

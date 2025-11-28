@@ -137,7 +137,7 @@ export default function PrintPage(handleButton) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center text-black px-6 gap-3">
+    <div className="flex flex-col items-center justify-center text-black px-2 gap-3">
       {/* <audio ref={sfxBerhasil} src={soundBerhasil} />
       <audio ref={sfxGagal} src={soundGagal} /> */}
       <div
