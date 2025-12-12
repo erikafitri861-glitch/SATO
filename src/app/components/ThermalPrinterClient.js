@@ -205,13 +205,13 @@ export default function ThermalPrinterClient({
 
   console.log("dataBarcodePrint", dataBarcodePrint);
   return (
-    <div className="w-full border-t-1 p-2">
+    <div className="w-full border-t-1 py-2">
       <div className="flex flex-row items-center gap-2">
         <p className="text-lg">Printer : </p>
         <div
           className={`${
             connected ? "bg-green-500" : "bg-red-500"
-          } px-2 py-1 rounded-lg`}
+          } px-2 py-1 rounded-sm`}
         >
           <p className="font-medium text-white">
             {connected ? "Connected" : "Disconnected"}
@@ -221,24 +221,24 @@ export default function ThermalPrinterClient({
 
       {!connected ? (
         <button
-          className="rounded-lg px-2 py-1 w-full mt-2 bg-blue-400 shadow-sm text-white font-semibold"
+          className="rounded-sm px-2 py-1 w-full mt-2 bg-blue-400 shadow-sm text-white font-semibold"
           onClick={connectPrinter}
         >
           Connect to Printer
         </button>
       ) : (
         <button
-          className="rounded-lg px-2 py-1 w-full mt-2 bg-red-500 text-white"
+          className="rounded-sm px-2 py-1 w-full mt-2 bg-red-500 text-white"
           onClick={disconnectPrinter}
         >
           Disconnect Printer
         </button>
       )}
 
-      <div className="mt-4">
+      <div className="mt-2">
         <div className="flex flex-col gap-2">
           <button
-            className="rounded-lg p-2 bg-yellow-400 text-black text-2xl font-bold h-15 flex flex-row items-center justify-center shadow-sm gap-4 disabled:bg-zinc-200 disabled:shadow-none"
+            className="rounded-sm p-2 bg-yellow-400 text-black text-2xl font-bold h-15 flex flex-row items-center justify-center shadow-sm gap-4 disabled:bg-zinc-200 disabled:shadow-none"
             onClick={() => onPrintBarcodeQr()}
             disabled={isDisabledPrint || !connected}
           >

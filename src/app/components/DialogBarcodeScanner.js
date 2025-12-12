@@ -18,7 +18,9 @@ export default function DialogBarcodeScanner({
   scanResultDisplay,
 }) {
   return (
-    <div className={`my-auto flex flex-col items-center justify-center`}>
+    <div
+      className={`m-auto h-screen flex flex-col items-center justify-center`}
+    >
       {open && (
         <div
           onClick={handler}
@@ -41,26 +43,26 @@ export default function DialogBarcodeScanner({
           </p>
         </DialogHeader>
         <DialogBody>
-          {isStart ? (
-            <BarcodeScanner onScan={handleScan} isStart={isStart} />
-          ) : (
-            <div>{scanResultDisplay}</div>
-          )}
+          {/* //*nonaktifkan checking */}
+          {/* {isStart ? ( */}
+          <BarcodeScanner onScan={handleScan} isStart={isStart} />
+          {/* // ) : ( // <div>{scanResultDisplay}</div>
+          // )} */}
         </DialogBody>
         <DialogFooter>
           {isStart ? (
             <Button
               onClick={handler}
-              className=" w-full text-white py-3 bg-red-400"
+              className=" w-full text-white py-3 bg-red-500"
             >
-              <span>Batal</span>
+              <span>BACK</span>
             </Button>
           ) : (
             <Button
               onClick={handler}
-              className=" w-full text-white py-3 bg-blue-400"
+              className=" w-full text-white py-3 bg-blue-500"
             >
-              <span>Oke</span>
+              <span>OK</span>
             </Button>
           )}
         </DialogFooter>

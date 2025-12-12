@@ -1,0 +1,103 @@
+import instance from "../_utils/Utils";
+import TokenService from "./ServiceToken";
+import axios, { Axios } from "axios";
+// import DatadateTime from '../utils/DateTimeUtils';
+class request {
+  //   logout = async (NIK) => {
+  //     let user = TokenService.getUser();
+  //     try {
+  //       const response = await axios.delete(
+  //         `http://192.168.0.172:209/api/auth/logout/${user.idUser}`
+  //       );
+
+  //       return response; // Melakukan sesuatu dengan data respons jika diperlukan
+  //     } catch (error) {
+  //       if (error.response && error.response.data) {
+  //         throw error.response.data;
+  //       } else {
+  //         throw error;
+  //       }
+  //     }
+  //   };
+
+  //* AUTH
+  loginUser = async (data) => {
+    try {
+      const req_ = await instance.post(`/user/login/`, data);
+      return req_.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw error.response.data;
+      } else {
+        throw error;
+      }
+    }
+  };
+
+  refreshToken = async () => {
+    try {
+      const req_ = await instance.get(`/user/refreshtoken`, {
+        headers: {
+          refreshtoken: TokenService.getLocalRefreshToken(),
+        },
+      });
+
+      return req_.data;
+    } catch (error) {
+      throw error;
+    }
+  };
+  logoutUser = async (dataUserEdit) => {
+    console.log(dataUserEdit);
+    try {
+      let user = null;
+      if (dataUserEdit && dataUserEdit != "undefined") {
+        if (!dataUserEdit.tbluserlogin?.idLogin) {
+          throw new Error("Data Tidak Valid");
+        } else {
+          user = dataUserEdit.tbluserlogin.idLogin;
+        }
+      }
+      console.log(user);
+      let req = await instance.delete(`/user/logout/${user}`);
+
+      return req.data;
+    } catch (error) {
+      throw error;
+    }
+  };
+  //* END AUTH
+
+  //*production voucher
+  getDataByWO = async (params) => {
+    try {
+      const response = await instance.get(
+        `/production/production-voucher/${params}`
+      );
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw error.response.data;
+      } else {
+        throw error;
+      }
+    }
+  };
+
+  getStartBagByWO = async (params) => {
+    try {
+      const response = await instance.get(
+        `/production/production-voucher/${params}`
+      );
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw error.response.data;
+      } else {
+        throw error;
+      }
+    }
+  };
+}
+
+export default new request();

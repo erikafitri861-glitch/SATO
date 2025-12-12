@@ -34,13 +34,17 @@ export default function page() {
       <Navbar />
       <div id="content" className={styleContent}>
         {/* <UserID /> */}
-        <div id="Menu" className="flex flex-col gap-3">
+        <div id="Menu" className="flex flex-col gap-1">
           <div className={styleHeaderPage}>
             <p className={styleTextHeaderPage}>ISSUE PRODUCTION VOUCHER</p>
           </div>
 
           <PrintPage />
-          <ButtonBottom linkBack={"/production"} linkNext={""} />
+          <ButtonBottom
+            linkBack={"/production"}
+            reprint={"/reprint"}
+            linkNext={"/print"}
+          />
         </div>
       </div>
       <Footer />

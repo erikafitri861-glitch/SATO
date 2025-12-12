@@ -6,6 +6,15 @@ const nextConfig = {
   experimental: {
     turbo: false,
   },
+  async redirects() {
+    return [
+      {
+        source: "/",
+        destination: "/dashboard", // Redirect
+        permanent: true,
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

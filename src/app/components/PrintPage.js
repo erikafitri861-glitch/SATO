@@ -6,10 +6,42 @@ import { FaRegCheckCircle } from "react-icons/fa";
 import { FaCheck } from "react-icons/fa";
 import { FaRegTimesCircle } from "react-icons/fa";
 import { FaTimes } from "react-icons/fa";
+import Request from "../_service/Request";
+import { ToastContainer, toast } from "react-toastify";
 
 export default function PrintPage(handleButton) {
-  const sfxGagal = new Audio("../../assets/gagal1.mp3");
-  const sfxBerhasil = new Audio("../../assets/berhasil.mp3");
+  // const sfxGagal = new Audio("../../assets/gagal1.mp3");
+  // const sfxBerhasil = new Audio("../../assets/berhasil.mp3");
+
+  // const toastError = (message) => {
+  //   if (typeof message == "object") {
+  //     toast.current.show({
+  //       severity: "error",
+  //       summary: "Rejected",
+  //       detail: message[0].msg,
+  //       life: 3000,
+  //     });
+  //   } else {
+  //     toast.current.show({
+  //       severity: "error",
+  //       summary: "Rejected",
+  //       detail: message,
+  //       life: 3000,
+  //     });
+  //   }
+  // };
+
+  // const errorFunction = (error) => {
+  //   if (error.response && error.response.data && error.response.data.message) {
+  //     toastError(error.response.data.message);
+  //   } else if (error.message) {
+  //     toastError(error.message);
+  //   } else if (error.errors) {
+  //     toastError(error.errors);
+  //   } else {
+  //     toastError("Terjadi kesalahan dalam permintaan.");
+  //   }
+  // };
 
   const emptyButttonScan = {
     isOpen: false,
@@ -17,6 +49,9 @@ export default function PrintPage(handleButton) {
   };
   const initialState = {
     noWo: null,
+    colorCode: "-",
+    lotNo: "-",
+    kelipatanBag: "",
     buttonScan: emptyButttonScan,
     isStart: false,
     isDisabledPrint: true,
@@ -28,6 +63,9 @@ export default function PrintPage(handleButton) {
   const [
     {
       noWo,
+      colorCode,
+      lotNo,
+      kelipatanBag,
       buttonScan,
       isStart,
       isDisabledPrint,
@@ -40,33 +78,11 @@ export default function PrintPage(handleButton) {
   ] = useState(initialState);
 
   useEffect(() => {
-    if (hasilScanNumber !== "" && !isStart && scanResult === null) {
-      if (noWo === hasilScanNumber) {
-        setState((prev) => {
-          const updates = {
-            ...prev,
-            scanResult: "success",
-          };
-
-          if (prev.buttonScan.scanType === "start") {
-            updates.numberStart = 1;
-          } else if (prev.buttonScan.scanType === "end") {
-            updates.numberEnd = 40;
-          }
-
-          return updates;
-        });
-      } else {
-        setState((prev) => ({
-          ...prev,
-          scanResult: "error",
-        }));
-      }
-    }
-
     if (numberStart !== null && numberEnd !== null) {
       setState((prev) => ({ ...prev, isDisabledPrint: false }));
     }
+
+    // getDataWO("2511022000");
   }, [hasilScanNumber, noWo, isStart, scanResult]);
 
   const handleButtonScan = (status, attribute) => {
@@ -80,8 +96,6 @@ export default function PrintPage(handleButton) {
   };
 
   const handleOpen = () => {
-    // sfxBerhasil.pause();
-    // sfxGagal.pause();
     setState((prev) => ({
       ...prev,
       buttonScan: {
@@ -95,51 +109,149 @@ export default function PrintPage(handleButton) {
   };
 
   const handleScan = (value) => {
-    setState((prev) => ({
-      ...prev,
-      hasilScanNumber: value,
-      isStart: value === "" ? prev.isStart : false,
-    }));
+    if (buttonScan.scanType === "WO") {
+      console.log("handleScan buttonScan.scanType", buttonScan.scanType);
+      console.log("handleScan buttonScan.scanType", value);
+      getDataWO(value);
+      //*nonaktifkan checking
+      setState((prev) => ({
+        ...prev,
+        buttonScan: {
+          ...prev.buttonScan,
+          isOpen: !prev.buttonScan.isOpen,
+        },
+        scanResult: "success",
+        isStart: value === "" ? prev.isStart : false,
+      }));
+    } else {
+      // if (noWo === value) {
+      //*nonaktifkan checking
+
+      setState((prev) => {
+        const updates = {
+          ...prev,
+          buttonScan: {
+            ...prev.buttonScan,
+            isOpen: !prev.buttonScan.isOpen,
+          },
+          scanResult: "success",
+          isStart: value === "" ? prev.isStart : false,
+        };
+
+        if (buttonScan.scanType === "start") {
+          updates.numberStart = getStartBag(value);
+        } else if (buttonScan.scanType === "end") {
+          updates.numberEnd = getLastBag(value);
+        }
+
+        return updates;
+      });
+      // } else {
+      //   setState((prev) => ({
+      //     ...prev,
+      //     scanResult: "error",
+      //     isStart: value === "" ? prev.isStart : false,
+      //   }));
+      // }
+    }
   };
 
-  const getScanResultDisplay = () => {
-    if (scanResult === "success") {
-      sfxBerhasil.play();
-      return (
-        <div className="flex flex-col items-center justify-center gap-2">
-          <div className="p-4 w-fit bg-green-100 border-2 border-green-700 rounded-full">
-            <FaCheck color="oklch(52.7% 0.154 150.069)" size={80} />
-          </div>
-          <div className="bg-green-100 flex justify-center w-full border-2 border-green-700 rounded-lg">
-            <p className="text-green-700 font-semibold text-2xl">
-              Scan berhasil!
-            </p>
-          </div>
-        </div>
-      );
-    } else if (scanResult === "error") {
-      sfxGagal.play();
-      return (
-        <div className="flex flex-col items-center justify-center gap-2">
-          <div className="p-4 w-fit bg-red-100 border-2 border-red-700 rounded-full">
-            <FaTimes color="oklch(50.5% 0.213 27.518)" size={80} />
-          </div>
-          <div className="bg-red-100 flex flex-col justify-center items-center w-full border-2 border-red-700 rounded-lg">
-            <p className="text-red-700 font-semibold text-2xl">Scan gagal!</p>
-            <p className="text-red-700 font-semibold text-lg">
-              Tidak sesuai dengan WO
-            </p>
-          </div>
-        </div>
-      );
+  // const getScanResultDisplay = () => {
+  //   if (scanResult === "success") {
+  //     sfxBerhasil.play();
+  //     return (
+  //       <div className="flex flex-col items-center justify-center gap-2">
+  //         <div className="p-4 w-fit bg-green-100 border-2 border-green-700 rounded-full">
+  //           <FaCheck color="oklch(52.7% 0.154 150.069)" size={80} />
+  //         </div>
+  //         <div className="bg-green-100 flex justify-center w-full border-2 border-green-700 rounded-lg">
+  //           <p className="text-green-700 font-semibold text-2xl">
+  //             Scan berhasil!
+  //           </p>
+  //         </div>
+  //       </div>
+  //     );
+  //   } else if (scanResult === "error") {
+  //     sfxGagal.play();
+  //     return (
+  //       <div className="flex flex-col items-center justify-center gap-2">
+  //         <div className="p-4 w-fit bg-red-100 border-2 border-red-700 rounded-full">
+  //           <FaTimes color="oklch(50.5% 0.213 27.518)" size={80} />
+  //         </div>
+  //         <div className="bg-red-100 flex flex-col justify-center items-center w-full border-2 border-red-700 rounded-lg">
+  //           <p className="text-red-700 font-semibold text-2xl">Scan gagal!</p>
+  //           <p className="text-red-700 font-semibold text-lg">
+  //             Tidak sesuai dengan WO
+  //           </p>
+  //         </div>
+  //       </div>
+  //     );
+  //   }
+  //   return null;
+  // };
+
+  const getDataWO = async (WO) => {
+    try {
+      const req = await Request.getDataByWO(WO);
+      console.log("getDataByWO", req);
+      setState((prev) => ({
+        ...prev,
+        noWo: WO,
+        colorCode: req.I_ITEM_CD,
+        lotNo: req.I_SCH_LOT_NO,
+        kelipatanBag: req.Kelipatan_Bag,
+      }));
+    } catch (error) {
+      // errorFunction(error);
+      toast.error(error, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
     }
-    return null;
   };
+
+  const getStartBag = async (data) => {
+    try {
+      const req = await Request.getStartBagByWO(data);
+      return req;
+    } catch (error) {
+      // errorFunction(error);
+      toast.error(error, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    }
+  };
+
+  //*cheking kelipatan di endBag
+  //*cheking
 
   return (
     <div className="flex flex-col items-center justify-center text-black px-2 gap-3">
-      {/* <audio ref={sfxBerhasil} src={soundBerhasil} />
-      <audio ref={sfxGagal} src={soundGagal} /> */}
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick={false}
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
       <div
         id="form"
         className="w-full h-auto rounded-lg flex flex-col items-start justify-center gap-2"
@@ -148,6 +260,7 @@ export default function PrintPage(handleButton) {
           <div className="col-span-5">
             <p className="text-xl">WO</p>
           </div>
+
           <div className="col-span-1">
             <p className="text-xl">:</p>
           </div>
@@ -159,7 +272,7 @@ export default function PrintPage(handleButton) {
             ) : (
               <button
                 className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-md w-full"
-                onClick={() => handleButtonScan(true, "start")}
+                onClick={() => handleButtonScan(true, "WO")}
               >
                 Scan WO Number
               </button>
@@ -174,10 +287,12 @@ export default function PrintPage(handleButton) {
             <p className="text-xl">:</p>
           </div>
           <div className="col-span-6">
-            {noWo ? (
-              <p className="text-xl font-semibold px-3">TA50-X02</p>
+            {colorCode !== "-" ? (
+              <p className="text-xl text-black font-semibold px-3">
+                {colorCode}
+              </p>
             ) : (
-              <p className="text-xl font-semibold px-3"> - </p>
+              <p className="text-xl text-black font-semibold px-3">-</p>
             )}
           </div>
         </div>
@@ -189,11 +304,7 @@ export default function PrintPage(handleButton) {
             <p className="text-xl">:</p>
           </div>
           <div className="col-span-6">
-            {noWo ? (
-              <p className="text-xl font-semibold px-3">1.500</p>
-            ) : (
-              <p className="text-xl font-semibold px-3"> - </p>
-            )}
+            <p className="text-xl text-black font-semibold px-3">{lotNo}</p>
           </div>
         </div>
         <div className="grid grid-cols-12 w-full">
@@ -271,7 +382,7 @@ export default function PrintPage(handleButton) {
           scanType={buttonScan.scanType}
           handleScan={handleScan}
           isStart={isStart}
-          scanResultDisplay={getScanResultDisplay()}
+          // scanResultDisplay={getScanResultDisplay()}
         />
       ) : null}
     </div>

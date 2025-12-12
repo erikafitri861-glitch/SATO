@@ -23,6 +23,11 @@ export default function page() {
             <p className={styleTextHeaderPage}>PRODUCTION VOUCHER</p>
           </div>
 
+          <Link href="/production/check-wo-bag">
+            <div className={styleMenu}>
+              <p className={styleTextMenu}>CHECK WO BAG</p>
+            </div>
+          </Link>
           <Link href="/production/production-voucher">
             <div className={styleMenu}>
               <p className={styleTextMenu}>ISSUE PRODUCTION VOUCHER</p>
