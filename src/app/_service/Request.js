@@ -87,7 +87,21 @@ class request {
   getStartBagByWO = async (params) => {
     try {
       const response = await instance.get(
-        `/production/production-voucher/${params}`
+        `/production/production-voucher/startbag/${params}`
+      );
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw error.response.data;
+      } else {
+        throw error;
+      }
+    }
+  };
+  getEndBagByWO = async (params) => {
+    try {
+      const response = await instance.get(
+        `/production/production-voucher/endbag/${params}`
       );
       return response.data;
     } catch (error) {

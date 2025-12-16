@@ -8,6 +8,7 @@ import { FaRegTimesCircle } from "react-icons/fa";
 import { FaTimes } from "react-icons/fa";
 import Request from "../_service/Request";
 import { ToastContainer, toast } from "react-toastify";
+import { styleToastError } from "../_utils/BasicFunction";
 
 export default function PrintPage(handleButton) {
   // const sfxGagal = new Audio("../../assets/gagal1.mp3");
@@ -51,13 +52,14 @@ export default function PrintPage(handleButton) {
     noWo: null,
     colorCode: "-",
     lotNo: "-",
-    kelipatanBag: "",
     buttonScan: emptyButttonScan,
     isStart: false,
     isDisabledPrint: true,
     hasilScanNumber: "",
     numberStart: null,
     numberEnd: null,
+    nextBag: "",
+    statusNumberBag: "",
     scanResult: null,
   };
   const [
@@ -65,13 +67,14 @@ export default function PrintPage(handleButton) {
       noWo,
       colorCode,
       lotNo,
-      kelipatanBag,
       buttonScan,
       isStart,
       isDisabledPrint,
       hasilScanNumber,
       numberStart,
       numberEnd,
+      nextBag,
+      statusNumberBag,
       scanResult,
     },
     setState,
@@ -83,6 +86,8 @@ export default function PrintPage(handleButton) {
     }
 
     // getDataWO("2511022000");
+    getStartBag("2511022000001");
+    getEndBag("2511022000040");
   }, [hasilScanNumber, noWo, isStart, scanResult]);
 
   const handleButtonScan = (status, attribute) => {
@@ -126,7 +131,6 @@ export default function PrintPage(handleButton) {
     } else {
       // if (noWo === value) {
       //*nonaktifkan checking
-
       setState((prev) => {
         const updates = {
           ...prev,
@@ -141,7 +145,7 @@ export default function PrintPage(handleButton) {
         if (buttonScan.scanType === "start") {
           updates.numberStart = getStartBag(value);
         } else if (buttonScan.scanType === "end") {
-          updates.numberEnd = getLastBag(value);
+          updates.numberEnd = getEndBag(value);
         }
 
         return updates;
@@ -202,36 +206,72 @@ export default function PrintPage(handleButton) {
         kelipatanBag: req.Kelipatan_Bag,
       }));
     } catch (error) {
-      // errorFunction(error);
-      toast.error(error, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
+      if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message
+      ) {
+        toast.error(error.response.data.message, styleToastError);
+      } else if (error.message) {
+        toast.error(error.message, styleToastError);
+      } else if (error.errors) {
+        toast.error(error.errors, styleToastError);
+      } else {
+        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
+      }
     }
   };
 
   const getStartBag = async (data) => {
     try {
       const req = await Request.getStartBagByWO(data);
-      return req;
+      setState((prev) => ({
+        ...prev,
+        numberStart: req.numberBag,
+        statusNumberBag: req.status,
+      }));
     } catch (error) {
-      // errorFunction(error);
-      toast.error(error, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
+      if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message
+      ) {
+        toast.error(error.response.data.message, styleToastError);
+      } else if (error.message) {
+        toast.error(error.message, styleToastError);
+      } else if (error.errors) {
+        toast.error(error.errors, styleToastError);
+      } else {
+        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
+      }
+    }
+  };
+  const getEndBag = async (data) => {
+    try {
+      const req = await Request.getEndBagByWO(data);
+      if (req.status === "OK") {
+        setState((prev) => ({
+          ...prev,
+          numberEnd: req.numberBag,
+          statusNumberBag: req.status,
+          nextBag: req.nextBag,
+        }));
+      } else {
+      }
+    } catch (error) {
+      if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message
+      ) {
+        toast.error(error.response.data.message, styleToastError);
+      } else if (error.message) {
+        toast.error(error.message, styleToastError);
+      } else if (error.errors) {
+        toast.error(error.errors, styleToastError);
+      } else {
+        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
+      }
     }
   };
 
@@ -357,8 +397,8 @@ export default function PrintPage(handleButton) {
             <p className="text-xl">:</p>
           </div>
           <div className="col-span-6">
-            {numberEnd ? (
-              <p className="text-xl font-semibold px-3">41</p>
+            {nextBag ? (
+              <p className="text-xl font-semibold px-3">{nextBag}</p>
             ) : (
               <p className="text-xl font-semibold px-3"> - </p>
             )}
