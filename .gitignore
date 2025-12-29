@@ -9,7 +9,7 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
-/SATOgalang.bak
+.bak
 
 # testing
 /coverage
