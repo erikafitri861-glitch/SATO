@@ -1,5 +1,8 @@
 // import { useRef } from "react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
+// const router = useRouter();
 // const toast = useRef("");
 
 // const toastError = (message) => {
@@ -41,4 +44,16 @@ export const styleToastError = {
   draggable: true,
   progress: undefined,
   theme: "light",
+};
+
+export const useProtectPage = () => {
+  const router = useRouter();
+
+  useEffect(() => {
+    const UserIDLogin = localStorage.getItem("USERID");
+
+    if (!UserIDLogin) {
+      router.push("/login");
+    }
+  }, [router]);
 };

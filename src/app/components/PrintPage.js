@@ -2,48 +2,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import ThermalPrinterClient from "./ThermalPrinterClient";
 import DialogBarcodeScanner from "./DialogBarcodeScanner";
-import { FaRegCheckCircle } from "react-icons/fa";
-import { FaCheck } from "react-icons/fa";
-import { FaRegTimesCircle } from "react-icons/fa";
-import { FaTimes } from "react-icons/fa";
 import Request from "../_service/Request";
 import { ToastContainer, toast } from "react-toastify";
 import { styleToastError } from "../_utils/BasicFunction";
 
-export default function PrintPage(handleButton) {
-  // const sfxGagal = new Audio("../../assets/gagal1.mp3");
-  // const sfxBerhasil = new Audio("../../assets/berhasil.mp3");
-
-  // const toastError = (message) => {
-  //   if (typeof message == "object") {
-  //     toast.current.show({
-  //       severity: "error",
-  //       summary: "Rejected",
-  //       detail: message[0].msg,
-  //       life: 3000,
-  //     });
-  //   } else {
-  //     toast.current.show({
-  //       severity: "error",
-  //       summary: "Rejected",
-  //       detail: message,
-  //       life: 3000,
-  //     });
-  //   }
-  // };
-
-  // const errorFunction = (error) => {
-  //   if (error.response && error.response.data && error.response.data.message) {
-  //     toastError(error.response.data.message);
-  //   } else if (error.message) {
-  //     toastError(error.message);
-  //   } else if (error.errors) {
-  //     toastError(error.errors);
-  //   } else {
-  //     toastError("Terjadi kesalahan dalam permintaan.");
-  //   }
-  // };
-
+export default function PrintPage({ handleLinkNext }) {
   const emptyButttonScan = {
     isOpen: false,
     scanType: "",
@@ -86,8 +49,8 @@ export default function PrintPage(handleButton) {
     }
 
     // getDataWO("2511022000");
-    getStartBag("2511022000001");
-    getEndBag("2511022000040");
+    // getStartBag("2511022000001");
+    // getEndBag("2511022000040");
   }, [hasilScanNumber, noWo, isStart, scanResult]);
 
   const handleButtonScan = (status, attribute) => {
@@ -99,7 +62,6 @@ export default function PrintPage(handleButton) {
       scanResult: null,
     }));
   };
-
   const handleOpen = () => {
     setState((prev) => ({
       ...prev,
@@ -112,7 +74,6 @@ export default function PrintPage(handleButton) {
       scanResult: null,
     }));
   };
-
   const handleScan = (value) => {
     if (buttonScan.scanType === "WO") {
       console.log("handleScan buttonScan.scanType", buttonScan.scanType);
@@ -159,7 +120,6 @@ export default function PrintPage(handleButton) {
       // }
     }
   };
-
   // const getScanResultDisplay = () => {
   //   if (scanResult === "success") {
   //     sfxBerhasil.play();
@@ -221,7 +181,6 @@ export default function PrintPage(handleButton) {
       }
     }
   };
-
   const getStartBag = async (data) => {
     try {
       const req = await Request.getStartBagByWO(data);
@@ -256,7 +215,11 @@ export default function PrintPage(handleButton) {
           statusNumberBag: req.status,
           nextBag: req.nextBag,
         }));
+        handleLinkNext("/next");
       } else {
+        //*klo lastbag ubah tombol next menjadi finish
+        //*true itu lastbag
+        handleLinkNext("/back");
       }
     } catch (error) {
       if (
@@ -274,9 +237,6 @@ export default function PrintPage(handleButton) {
       }
     }
   };
-
-  //*cheking kelipatan di endBag
-  //*cheking
 
   return (
     <div className="flex flex-col items-center justify-center text-black px-2 gap-3">
@@ -411,7 +371,6 @@ export default function PrintPage(handleButton) {
           noWo={noWo}
           numberStart={numberStart}
           numberEnd={numberEnd}
-          handleButton={handleButton}
           isDisabledPrint={isDisabledPrint}
         />
       </div>

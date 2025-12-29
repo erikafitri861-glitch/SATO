@@ -15,8 +15,10 @@ import {
 } from "@/app/_utils/styleUtils";
 import { FaCheck } from "react-icons/fa";
 import { FaTimes } from "react-icons/fa";
+import { useProtectPage } from "@/app/_utils/BasicFunction";
 
 export default function page() {
+  useProtectPage();
   let sfxGagal = useRef(null);
   let sfxBerhasil = useRef(null);
   // let sfxGagal = new Audio("../../../../../public/assets/gagal1.mp3");

@@ -2,6 +2,7 @@ import instance from "../_utils/Utils";
 import TokenService from "./ServiceToken";
 import axios, { Axios } from "axios";
 // import DatadateTime from '../utils/DateTimeUtils';
+
 class request {
   //   logout = async (NIK) => {
   //     let user = TokenService.getUser();
@@ -28,6 +29,19 @@ class request {
     } catch (error) {
       if (error.response && error.response.data) {
         throw error.response.data;
+      } else {
+        throw error;
+      }
+    }
+  };
+
+  login = async (data) => {
+    try {
+      const response = await instance.get(`/user/login/`, { params: data });
+      return response?.data;
+    } catch (error) {
+      if (error.response && error.response?.data) {
+        throw error.response?.data;
       } else {
         throw error;
       }
@@ -102,6 +116,22 @@ class request {
     try {
       const response = await instance.get(
         `/production/production-voucher/endbag/${params}`
+      );
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw error.response.data;
+      } else {
+        throw error;
+      }
+    }
+  };
+
+  postDataProdNext = async (data) => {
+    try {
+      const response = await instance.post(
+        `/production/production-voucher/next/`,
+        data
       );
       return response.data;
     } catch (error) {

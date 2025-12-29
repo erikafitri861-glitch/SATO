@@ -2,7 +2,12 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 
-export default function ButtonBottom({ linkBack, reprint, linkNext }) {
+export default function ButtonBottom({
+  linkBack,
+  reprint,
+  linkNext,
+  handleButton,
+}) {
   const router = useRouter();
   return (
     <div className="bottom-0 text-black w-full flex justify-between p-2">
@@ -23,13 +28,13 @@ export default function ButtonBottom({ linkBack, reprint, linkNext }) {
           REPRINT
         </button>
       ) : null}
-      {linkNext !== "" && linkNext !== undefined && linkNext !== null ? (
+      {linkNext !== undefined && linkNext !== null ? (
         <button
-          onClick={() => router.push(linkNext)}
+          onClick={handleButton}
           className="bg-lime-500 text-white font-medium px-6 py-2 rounded-sm font-semibold disabled:bg-zinc-200 disabled:text-zinc-400"
-          disabled
+          disabled={linkNext === "" ? true : false}
         >
-          NEXT
+          {linkNext === "" || linkNext === "/next" ? "NEXT" : "FINNISH"}
         </button>
       ) : null}
     </div>

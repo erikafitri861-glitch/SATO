@@ -1,3 +1,4 @@
+"use client";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import UserID from "@/app/components/UserID";
@@ -10,8 +11,10 @@ import {
   styleHeaderPage,
   styleTextHeaderPage,
 } from "@/app/_utils/styleUtils";
+import { useProtectPage } from "@/app/_utils/BasicFunction";
 
 export default function page() {
+  useProtectPage();
   return (
     <div className="bg-white min-h-screen relative">
       <Navbar />

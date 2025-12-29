@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
@@ -8,8 +10,20 @@ import {
   styleContent,
 } from "@/app/_utils/styleUtils";
 import UserID from "@/app/components/UserID";
+import { useRouter } from "next/navigation";
+import { useProtectPage } from "@/app/_utils/BasicFunction";
 
 export default function page() {
+  const router = useRouter();
+  useProtectPage();
+
+  const handleExit = () => {
+    localStorage.removeItem("USERID");
+    localStorage.removeItem("NAMEUSER");
+    localStorage.removeItem("ROLE");
+
+    router.push("/login");
+  };
   return (
     <div className="bg-white min-h-screen relative">
       <Navbar />
@@ -21,9 +35,10 @@ export default function page() {
               <p className={styleTextMenu}>PRODUCTION VOUCHER</p>
             </div>
           </Link>
-          <div className={styleMenu}>
+
+          <button className={styleMenu} onClick={() => handleExit()}>
             <p className={styleTextMenu}>EXIT</p>
-          </div>
+          </button>
         </div>
       </div>
       <Footer />
