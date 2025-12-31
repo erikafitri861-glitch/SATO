@@ -28,6 +28,7 @@ export default function page() {
   };
   const initialState = {
     noWo: null,
+    noWoLastBag: null,
     colorCode: "-",
     lotNo: "-",
     palletNo: "",
@@ -48,6 +49,7 @@ export default function page() {
   const [
     {
       noWo,
+      noWoLastBag,
       colorCode,
       lotNo,
       palletNo,
@@ -73,10 +75,11 @@ export default function page() {
       setState((prev) => ({ ...prev, isDisabledPrint: false }));
     }
 
-    getDataWO("2511022000");
-    getStartBag("2511022000081");
-    getEndBag("2511022000120");
-  }, [hasilScanNumber, noWo, isStart, scanResult]);
+    //getDataWO("2511022000");
+    // getStartBag("2511022000040");
+    // //getEndBag("2511022000041");
+    // getEndBag("25110220000450007");
+  }, [hasilScanNumber, isStart, scanResult]);
 
   const handleButtonScan = (status, attribute) => {
     setState((prev) => ({
@@ -139,16 +142,19 @@ export default function page() {
     }
   };
   const handleButton = (target, value) => {
-    if (linkNext === "/next") {
-      postDataProd();
-      setState((prevState) => ({
-        ...prevState,
-        numberStart: null,
-        numberEnd: null,
-        nextBag: "",
-      }));
-      //   // () => router.push(linkNext)
-    }
+    // if (linkNext === "/next") {
+    //*post ke db masih di button next / finnish nanti bisa diubah
+    postDataProd();
+    setState((prevState) => ({
+      ...prevState,
+      numberStart: null,
+      numberEnd: null,
+      nextBag: "",
+    }));
+    //   // () => router.push(linkNext)
+    // } else {
+
+    // }
   };
 
   const getDataWO = async (WO) => {
@@ -163,6 +169,7 @@ export default function page() {
         kelipatanBag: req.Kelipatan_Bag,
         QtyBag: req.LOT_QTY,
         TotalWeight: req.I_PO_QTY,
+        LastBagQty: req.LOT_QTY,
       }));
     } catch (error) {
       if (
@@ -208,6 +215,7 @@ export default function page() {
   const getEndBag = async (data) => {
     try {
       const req = await Request.getEndBagByWO(data);
+      console.log("getEndBag req", req);
       if (req.status === "OK") {
         setState((prev) => ({
           ...prev,
@@ -221,6 +229,12 @@ export default function page() {
         //*true itu lastbag
         setState((prev) => ({
           ...prev,
+          noWoLastBag: req.WO,
+          numberEnd: req.numberBag,
+          statusNumberBag: req.status,
+          nextBag: "-",
+          LastBagQty: req.lastBagQty,
+          TotalWeight: req.totalWeight,
           linkNext: "/production",
         }));
       }
@@ -241,10 +255,10 @@ export default function page() {
     }
   };
 
-  const postDataProd = async (data) => {
+  const postDataProd = async () => {
     try {
       let dataPost = {
-        WO: noWo,
+        WO: noWoLastBag ?? noWo,
         PalletNo: palletNo,
         StartBag: numberStart,
         EndBag: numberEnd,
@@ -258,6 +272,7 @@ export default function page() {
         LastBagQty: LastBagQty,
         Shift: "1",
       };
+      console.log("postDataProd", dataPost);
       const req = await Request.postDataProdNext(dataPost);
       if (req.status === "NEXT") {
         setState((prev) => ({
@@ -380,7 +395,7 @@ export default function page() {
                 </div>
                 <div className="col-span-6">
                   {numberStart ? (
-                    <p className="text-xl font-semibold px-3"> {numberStart}</p>
+                    <p className="text-xl font-semibold px-3">{numberStart}</p>
                   ) : (
                     <button
                       className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-md w-full disabled:bg-zinc-200"
