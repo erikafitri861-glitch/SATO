@@ -36,7 +36,7 @@ export default function page() {
               <p className={styleTextMenu}>ISSUE PRODUCTION VOUCHER</p>
             </div>
           </Link>
-          <Link href="/#">
+          <Link href="/production/trial-mode">
             <div className={styleMenu}>
               <p className={styleTextMenu}>TRIAL MODE</p>
             </div>

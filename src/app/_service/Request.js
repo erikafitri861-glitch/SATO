@@ -83,11 +83,11 @@ class request {
   //* END AUTH
 
   //*production voucher
-  getDataByWO = async (params) => {
+  getDataByWO = async (wo, type) => {
     try {
-      const response = await instance.get(
-        `/production/production-voucher/${params}`
-      );
+      const response = await instance.get(`/production/production-voucher/`, {
+        params: { wo: wo, type: type },
+      });
       return response.data;
     } catch (error) {
       if (error.response && error.response.data) {
@@ -98,10 +98,11 @@ class request {
     }
   };
 
-  getStartBagByWO = async (params) => {
+  getStartBagByWO = async (wo, type) => {
     try {
       const response = await instance.get(
-        `/production/production-voucher/startbag/${params}`
+        `/production/production-voucher/startbag/`,
+        { params: { woStartBag: wo, type: type } }
       );
       return response.data;
     } catch (error) {
@@ -112,10 +113,11 @@ class request {
       }
     }
   };
-  getEndBagByWO = async (params) => {
+  getEndBagByWO = async (wo, type) => {
     try {
       const response = await instance.get(
-        `/production/production-voucher/endbag/${params}`
+        `/production/production-voucher/endbag/`,
+        { params: { woEndBag: wo, type: type } }
       );
       return response.data;
     } catch (error) {
@@ -131,6 +133,21 @@ class request {
     try {
       const response = await instance.post(
         `/production/production-voucher/next/`,
+        data
+      );
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw error.response.data;
+      } else {
+        throw error;
+      }
+    }
+  };
+  postDataProdTrial = async (data) => {
+    try {
+      const response = await instance.post(
+        `/production/production-voucher/trial/`,
         data
       );
       return response.data;

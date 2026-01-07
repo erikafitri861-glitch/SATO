@@ -45,6 +45,7 @@ export default function page() {
     QtyBag: "",
     LastBagQty: "",
     TotalWeight: "",
+    PIC: "",
   };
   const [
     {
@@ -66,6 +67,7 @@ export default function page() {
       QtyBag,
       LastBagQty,
       TotalWeight,
+      PIC,
     },
     setState,
   ] = useState(initialState);
@@ -75,10 +77,16 @@ export default function page() {
       setState((prev) => ({ ...prev, isDisabledPrint: false }));
     }
 
-    //getDataWO("2511022000");
-    // getStartBag("2511022000040");
-    // //getEndBag("2511022000041");
-    // getEndBag("25110220000450007");
+    let getPIC = localStorage.getItem("NAMEUSER");
+
+    if (getPIC && PIC === "") {
+      setState((prev) => ({ ...prev, PIC: getPIC }));
+    }
+
+    // getDataWO("2511022000");
+    // getStartBag("2511022000081");
+    // // //getEndBag("2511022000041");
+    // getEndBag("25110220000870018");
   }, [hasilScanNumber, isStart, scanResult]);
 
   const handleButtonScan = (status, attribute) => {
@@ -141,25 +149,36 @@ export default function page() {
       });
     }
   };
-  const handleButton = (target, value) => {
-    // if (linkNext === "/next") {
-    //*post ke db masih di button next / finnish nanti bisa diubah
-    postDataProd();
-    setState((prevState) => ({
-      ...prevState,
-      numberStart: null,
-      numberEnd: null,
-      nextBag: "",
-    }));
-    //   // () => router.push(linkNext)
-    // } else {
+  const handleButton = (e, target, value) => {
+    e.preventDefault();
 
-    // }
+    //*post ke db masih di button next / finnish nanti bisa diubah
+    console.log("handleButton linkNext:", linkNext);
+    postDataProd();
+    if (linkNext === "/next") {
+      setState((prevState) => ({
+        ...prevState,
+        numberStart: null,
+        numberEnd: null,
+        nextBag: "",
+      }));
+      //   // () => router.push(linkNext)
+    } else {
+      setState((prevState) => ({
+        ...prevState,
+        noWo: null,
+        colorCode: "-",
+        lotNo: "-",
+        numberStart: null,
+        numberEnd: null,
+        nextBag: "",
+      }));
+    }
   };
 
   const getDataWO = async (WO) => {
     try {
-      const req = await Request.getDataByWO(WO);
+      const req = await Request.getDataByWO(WO, "issue");
       console.log("getDataByWO", req);
       setState((prev) => ({
         ...prev,
@@ -189,7 +208,7 @@ export default function page() {
   };
   const getStartBag = async (data) => {
     try {
-      const req = await Request.getStartBagByWO(data);
+      const req = await Request.getStartBagByWO(data, "issue");
       setState((prev) => ({
         ...prev,
         numberStart: req.numberBag,
@@ -214,7 +233,7 @@ export default function page() {
   };
   const getEndBag = async (data) => {
     try {
-      const req = await Request.getEndBagByWO(data);
+      const req = await Request.getEndBagByWO(data, "issue");
       console.log("getEndBag req", req);
       if (req.status === "OK") {
         setState((prev) => ({
@@ -267,7 +286,7 @@ export default function page() {
         QtyBag: QtyBag,
         TotalWeight: TotalWeight,
         Reprint: null,
-        PIC: "Nanang",
+        PIC: PIC,
         Reason: "-",
         LastBagQty: LastBagQty,
         Shift: "1",
@@ -335,7 +354,7 @@ export default function page() {
             >
               <div className="grid grid-cols-12 w-full">
                 <div className="col-span-5">
-                  <p className="text-xl">WO</p>
+                  <p className="text-xl">Scan WO</p>
                 </div>
 
                 <div className="col-span-1">

@@ -183,9 +183,10 @@ export default function ThermalPrinterClient({
     REFERENCE 0,0
     CLS
 
+    TEXT 200,120, "5", 0,1,1, "PRODUCTION VOUCHER"
     QRCODE 200,125,"L",8,"A",0,"${hasilScan}"
 
-    PRINT 1
+    PRINT 1,2
     `;
 
     // const tspl = `
