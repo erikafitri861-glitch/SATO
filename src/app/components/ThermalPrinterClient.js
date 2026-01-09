@@ -8,9 +8,10 @@ export default function ThermalPrinterClient({
   serviceUuid = 0x1101,
   characteristicUuid = "0000ffe1-0000-1000-8000-00805f9b34fb",
   hasilScan,
+  dataPrint,
   numberStart,
   numberEnd,
-  handleButton,
+  handleButtonNext,
   isDisabledPrint,
 }) {
   const [deviceName, setDeviceName] = useState(null);
@@ -172,39 +173,56 @@ export default function ThermalPrinterClient({
 
   //* Hanlde onCLick klo mau print Barcode
   async function onPrintBarcodeQr() {
-    //*setPerulangan dataBarcodePrint
-    // for (let i = numberStart; i <= numberEnd; i++) {
-    //   console.log("perulangan datascan cihuuy", i);
+    handleButtonNext;
+    // REVERSE 220,66,96,40
+    // GAP 3 mm,0
+    // OFFSET 0 mm
+    // REFERENCE 0,0
+    const printAwal = `
+    SIZE 50 mm,20 mm
+    DIRECTION 0
+    CLS
 
-    const tspl = `
-    SIZE 70 mm,50 mm
+    QRCODE 29,24,"L",5,"A",0,"${hasilScan}"
+    TEXT 224,24,"0",0,1,1,"${dataPrint.Color}"
+    TEXT 224,48,"0",0,1,1,"${dataPrint.Lot}"
+    TEXT 224,72,"0",0,1,1,"${dataPrint.PalletNo}"
+    TEXT 224,98,"0",0,1,1,"${dataPrint.Shift}"
+   
+    PRINT 1
+    `;
+
+    const printAkhir = ` 
+    SIZE 50 mm,67 mm
     GAP 3 mm,0
     DIRECTION 1
     REFERENCE 0,0
     CLS
 
-    TEXT 200,120, "5", 0,1,1, "PRODUCTION VOUCHER"
-    QRCODE 200,125,"L",8,"A",0,"${hasilScan}"
+    BOX 100, 100, 200, 200, 5
+    TEXT 200,20, "5", 0,1,1, "Production Voucher"
+    QRCODE 30,20,"L",8,"A",0,"${hasilScan}"
+    TEXT 150,20, "5", 0,1,1, "WO"
+    TEXT 200,20, "5", 0,1,1, "${dataPrint.WO}"
+    TEXT 150,40, "5", 0,1,1, "Color"
+    TEXT 200,40, "5", 0,1,1, "${dataPrint.Color}"
+    TEXT 150,60, "5", 0,1,1, "Lot"
+    TEXT 200,60, "5", 0,1,1, "${dataPrint.Lot}"
+
+    TEXT 30,80, "5", 0,1,1, "Date"
+    TEXT 100,80, "5", 0,1,1, "${dataPrint.Date}"
+    TEXT 200,100, "5", 0,1,1, "Time"
+    TEXT 250,100, "5", 0,1,1, "${dataPrint.Shift}"
+    REVERSE 240, 240, 
 
     PRINT 1,2
     `;
 
-    // const tspl = `
-    //   SIZE 70 mm,50 mm
-    //   GAP 2 mm,0
-    //   DIRECTION 1
-    //   REFERENCE 0,0
-    //   CLS
-    //   QRCODE 40,40,"L",6,"A",0,"${hasilScan}"
-    //   PRINT 1`;
-
     const encoder = new TextEncoder();
-    await writeRawTspl(encoder.encode(tspl));
-    //   setDataBarcodePrint(i + 1);
-    // }
+    await writeRawTspl(encoder.encode(printAwal));
+    // await writeRawTspl(encoder.encode(printAkhir));
   }
 
-  console.log("dataBarcodePrint", dataBarcodePrint);
   return (
     <div className="w-full border-t-1 py-2">
       <div className="flex flex-row items-center gap-2">

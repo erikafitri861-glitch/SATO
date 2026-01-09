@@ -11,7 +11,11 @@ import ThermalPrinterClient from "@/app/components/ThermalPrinterClient";
 import DialogBarcodeScanner from "@/app/components/DialogBarcodeScanner";
 import Request from "@/app/_service/Request";
 import { ToastContainer, toast } from "react-toastify";
-import { styleToastError } from "@/app/_utils/BasicFunction";
+import {
+  fullDateDayMonthNameYear,
+  fullDateHourMinutes,
+  styleToastError,
+} from "@/app/_utils/BasicFunction";
 import Link from "next/link";
 import {
   styleContent,
@@ -25,6 +29,22 @@ export default function page() {
   const emptyButttonScan = {
     isOpen: false,
     scanType: "",
+  };
+  const emptyDataPrint = {
+    WO: "",
+    Color: "",
+    Lot: "",
+    Date: "",
+    Time: "",
+    BagNo: "",
+    TotBags: "",
+    BagQty: "",
+    LastBags: "",
+    TotalWeight: "",
+    PalletNo: "",
+    Reason: "",
+    PIC: "",
+    Shift: "",
   };
   const initialState = {
     noWo: null,
@@ -46,6 +66,7 @@ export default function page() {
     LastBagQty: "",
     TotalWeight: "",
     PIC: "",
+    dataPrint: emptyDataPrint,
   };
   const [
     {
@@ -68,6 +89,7 @@ export default function page() {
       LastBagQty,
       TotalWeight,
       PIC,
+      dataPrint,
     },
     setState,
   ] = useState(initialState);
@@ -84,9 +106,9 @@ export default function page() {
     }
 
     // getDataWO("2511022000");
-    // getStartBag("2511022000081");
-    // // //getEndBag("2511022000041");
-    // getEndBag("25110220000870018");
+    // getStartBag("2511022000001");
+    // getEndBag("2511022000040");
+    //getEndBag("25110220000870018");
   }, [hasilScanNumber, isStart, scanResult]);
 
   const handleButtonScan = (status, attribute) => {
@@ -149,11 +171,11 @@ export default function page() {
       });
     }
   };
-  const handleButton = (e, target, value) => {
+  const handleButtonNext = (e, target, value) => {
     e.preventDefault();
 
     //*post ke db masih di button next / finnish nanti bisa diubah
-    console.log("handleButton linkNext:", linkNext);
+    console.log("handleButtonNext linkNext:", linkNext);
     postDataProd();
     if (linkNext === "/next") {
       setState((prevState) => ({
@@ -180,6 +202,15 @@ export default function page() {
     try {
       const req = await Request.getDataByWO(WO, "issue");
       console.log("getDataByWO", req);
+      let _dataPrint = { ...dataPrint };
+      _dataPrint.WO = WO;
+      _dataPrint.Color = req.I_ITEM_CD;
+      _dataPrint.Lot = req.I_SCH_LOT_NO;
+      _dataPrint.TotBags = req.Kelipatan_Bag;
+      _dataPrint.QtyBag = req.LOT_QTY;
+      _dataPrint.TotalWeight = req.I_PO_QTY;
+      _dataPrint.LastBags = req.LOT_QTY;
+
       setState((prev) => ({
         ...prev,
         noWo: WO,
@@ -189,6 +220,7 @@ export default function page() {
         QtyBag: req.LOT_QTY,
         TotalWeight: req.I_PO_QTY,
         LastBagQty: req.LOT_QTY,
+        dataPrint: _dataPrint,
       }));
     } catch (error) {
       if (
@@ -209,11 +241,14 @@ export default function page() {
   const getStartBag = async (data) => {
     try {
       const req = await Request.getStartBagByWO(data, "issue");
+      let _dataPrint = { ...dataPrint };
+      _dataPrint.PalletNo = `Pallet No. ${req.palletNo}`;
       setState((prev) => ({
         ...prev,
         numberStart: req.numberBag,
         statusNumberBag: req.status,
         palletNo: req.palletNo,
+        dataPrint: _dataPrint,
       }));
     } catch (error) {
       if (
@@ -235,6 +270,11 @@ export default function page() {
     try {
       const req = await Request.getEndBagByWO(data, "issue");
       console.log("getEndBag req", req);
+      let _dataPrint = { ...dataPrint };
+      _dataPrint.BagNo = `${numberStart} - ${numberEnd}`;
+      _dataPrint.Date = fullDateDayMonthNameYear();
+      _dataPrint.Time = fullDateHourMinutes();
+
       if (req.status === "OK") {
         setState((prev) => ({
           ...prev,
@@ -289,10 +329,11 @@ export default function page() {
         PIC: PIC,
         Reason: "-",
         LastBagQty: LastBagQty,
-        Shift: "1",
+        Shift: "",
       };
       console.log("postDataProd", dataPost);
       const req = await Request.postDataProdNext(dataPost);
+
       if (req.status === "NEXT") {
         setState((prev) => ({
           ...prev,
@@ -466,6 +507,8 @@ export default function page() {
 
             <div className="w-full">
               <ThermalPrinterClient
+                dataPrint={dataPrint}
+                handleButtonNext={handleButtonNext}
                 noWo={noWo}
                 numberStart={numberStart}
                 numberEnd={numberEnd}
@@ -488,7 +531,7 @@ export default function page() {
             linkBack={"/production"}
             reprint={"/reprint"}
             linkNext={linkNext}
-            handleButton={handleButton}
+            handleButtonNext={handleButtonNext}
           />
         </div>
       </div>

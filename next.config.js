@@ -10,7 +10,7 @@ const nextConfig = {
     return [
       {
         source: "/",
-        destination: "/dashboard", // Redirect
+        destination: "/login", // Redirect
         permanent: true,
       },
     ];
