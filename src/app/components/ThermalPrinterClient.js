@@ -120,6 +120,7 @@ export default function ThermalPrinterClient({
       }
 
       characteristicRef.current = characteristic;
+      await setupPrinter(characteristic);
       setConnected(true);
 
       // handle disconnect
@@ -129,6 +130,29 @@ export default function ThermalPrinterClient({
     } catch (err) {
       console.error("connectPrinter:", err);
       //   alert("Gagal terhubung: " + (err.message || err));
+    }
+  }
+  async function setupPrinter(characteristic) {
+    try {
+      // Setup command tanpa kalibrasi yang feed kertas
+      const setupCommands = `SIZE 50 mm,154 mm
+GAP 3 mm,0 mm
+DIRECTION 0
+REFERENCE 0,0
+SET TEAR OFF 0
+SPEED 4
+DENSITY 8
+`;
+
+      const encoder = new TextEncoder();
+      const data = encoder.encode(setupCommands);
+
+      await characteristic.writeValue(data);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      console.log("Printer setup berhasil");
+    } catch (err) {
+      console.error("Gagal setup printer:", err);
     }
   }
   function onDisconnected() {
@@ -174,53 +198,34 @@ export default function ThermalPrinterClient({
   //* Hanlde onCLick klo mau print Barcode
   async function onPrintBarcodeQr() {
     handleButtonNext;
-    // REVERSE 220,66,96,40
-    // GAP 3 mm,0
-    // OFFSET 0 mm
-    // REFERENCE 0,0
-    const printAwal = `
-    SIZE 50 mm,20 mm
-    DIRECTION 0
-    CLS
 
-    QRCODE 29,24,"L",5,"A",0,"${hasilScan}"
+    const printLabel = `
+    SIZE 50 mm,154 mm
+GAP 3 mm,0 mm
+DIRECTION 0
+REFERENCE 0,0
+SET TEAR OFF 0
+SPEED 4
+DENSITY 8
+CLS
+
+    QRCODE 20,24,"L",5,"A",0,"${hasilScan}"
     TEXT 224,24,"0",0,1,1,"${dataPrint.Color}"
     TEXT 224,48,"0",0,1,1,"${dataPrint.Lot}"
-    TEXT 224,72,"0",0,1,1,"${dataPrint.PalletNo}"
+    TEXT 224,74,"0",0,1,1,"${dataPrint.PalletNo}"
     TEXT 224,98,"0",0,1,1,"${dataPrint.Shift}"
-   
+  
+    BOX 20, 208, 224, 700, 1
+    TEXT 20,616,"0",270,1,1, "Production Voucher"
+    TEXT 20,208,"0",0,1,1,"Label 2"
+
+    TEXT 20,768,"0",0,1,1,"Label 3"
+
     PRINT 1
     `;
 
-    const printAkhir = ` 
-    SIZE 50 mm,67 mm
-    GAP 3 mm,0
-    DIRECTION 1
-    REFERENCE 0,0
-    CLS
-
-    BOX 100, 100, 200, 200, 5
-    TEXT 200,20, "5", 0,1,1, "Production Voucher"
-    QRCODE 30,20,"L",8,"A",0,"${hasilScan}"
-    TEXT 150,20, "5", 0,1,1, "WO"
-    TEXT 200,20, "5", 0,1,1, "${dataPrint.WO}"
-    TEXT 150,40, "5", 0,1,1, "Color"
-    TEXT 200,40, "5", 0,1,1, "${dataPrint.Color}"
-    TEXT 150,60, "5", 0,1,1, "Lot"
-    TEXT 200,60, "5", 0,1,1, "${dataPrint.Lot}"
-
-    TEXT 30,80, "5", 0,1,1, "Date"
-    TEXT 100,80, "5", 0,1,1, "${dataPrint.Date}"
-    TEXT 200,100, "5", 0,1,1, "Time"
-    TEXT 250,100, "5", 0,1,1, "${dataPrint.Shift}"
-    REVERSE 240, 240, 
-
-    PRINT 1,2
-    `;
-
     const encoder = new TextEncoder();
-    await writeRawTspl(encoder.encode(printAwal));
-    // await writeRawTspl(encoder.encode(printAkhir));
+    await writeRawTspl(encoder.encode(printLabel));
   }
 
   return (
