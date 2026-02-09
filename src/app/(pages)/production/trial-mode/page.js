@@ -18,7 +18,12 @@ import {
   styleHeaderPage,
   styleTextHeaderPage,
 } from "@/app/_utils/styleUtils";
-import { useProtectPage } from "@/app/_utils/BasicFunction";
+import {
+  useProtectPage,
+  fullDateToday,
+  fullDateDayMonthNameYear,
+  fullDateHourMinutes,
+} from "@/app/_utils/BasicFunction";
 import Select from "react-select";
 
 export default function page() {
@@ -26,6 +31,22 @@ export default function page() {
   const emptyButttonScan = {
     isOpen: false,
     scanType: "",
+  };
+  const emptyDataPrint = {
+    WO: "",
+    Color: "",
+    Lot: "",
+    Date: "",
+    Time: "",
+    BagNo: "",
+    TotBags: "",
+    BagQty: "",
+    LastBags: "",
+    TotalWeight: "",
+    PalletNo: "",
+    Reason: "",
+    PIC: "",
+    Shift: "",
   };
   const initialState = {
     noWo: null,
@@ -47,6 +68,7 @@ export default function page() {
     LastBagQty: "",
     TotalWeight: "",
     PIC: "",
+    dataPrint: emptyDataPrint,
   };
   const [
     {
@@ -69,6 +91,7 @@ export default function page() {
       LastBagQty,
       TotalWeight,
       PIC,
+      dataPrint,
     },
     setState,
   ] = useState(initialState);
@@ -158,23 +181,6 @@ export default function page() {
         return updates;
       });
     }
-  };
-  const handleButton = (e, target, value) => {
-    e.preventDefault();
-    //*post ke db masih di button next / finnish nanti bisa diubah
-    console.log("handleButton linkNext:", linkNext);
-    postDataProd();
-
-    setState((prevState) => ({
-      ...prevState,
-      noWo: null,
-      colorCode: "-",
-      lotNo: "-",
-      numberStart: null,
-      numberEnd: null,
-      nextBag: "",
-    }));
-    setSelectedReason(null);
   };
 
   const getDataWO = async (WO) => {
@@ -277,39 +283,73 @@ export default function page() {
 
   const postDataProd = async () => {
     try {
+      let _dataPrint = { ...dataPrint };
+      const fullDateStr = fullDateToday();
+      let shift;
+
+      let tanggal = new Date(fullDateStr);
+      let jamTimeScan = tanggal.getHours();
+      if (Number(jamTimeScan) >= 8 && Number(jamTimeScan) < 17) {
+        shift = "1";
+      } else if (Number(jamTimeScan) >= 17 && Number(jamTimeScan) < 24) {
+        shift = "2";
+      } else if (Number(jamTimeScan) >= 0 && Number(jamTimeScan) < 8) {
+        shift = "3";
+      }
+
+      _dataPrint.PalletNo = palletNo;
+      _dataPrint.BagNo = `${String(numberStart).padStart(3, "0")} - ${String(
+        numberEnd
+      ).padStart(3, "0")}`;
+      _dataPrint.Date = fullDateDayMonthNameYear();
+      _dataPrint.Time = fullDateHourMinutes();
+      _dataPrint.Shift = shift;
+      _dataPrint.Reason = selectedReason;
+
       let dataPost = {
         WO: noWo,
         PalletNo: palletNo,
         StartBag: numberStart,
         EndBag: numberEnd,
-        DateScan: "",
-        TimeScan: "",
+        DateScan: _dataPrint.Date,
+        TimeScan: _dataPrint.Time,
         QtyBag: QtyBag,
         TotalWeight: TotalWeight,
         Reprint: null,
         PIC: PIC,
         Reason: selectedReason,
         LastBagQty: LastBagQty,
-        Shift: "1",
+        Shift: _dataPrint.Shift,
       };
       console.log("postDataProd", dataPost);
       const req = await Request.postDataProdTrial(dataPost);
+      setState((prev) => ({
+        ...prev,
+        isDisabledPrint: true,
+        dataPrint: _dataPrint,
+      }));
       if (req.status === "NEXT") {
-        setState((prev) => ({
-          ...prev,
-          numberEnd: req.numberBag,
-          statusNumberBag: req.status,
-          nextBag: req.nextBag,
-          linkNext: "/next",
+        setState((prevState) => ({
+          ...prevState,
+          numberStart: null,
+          numberEnd: null,
+          nextBag: "",
         }));
+        //   // () => router.push(linkNext)
       } else {
-        //*klo lastbag ubah tombol next menjadi finish
-        //*true itu lastbag
-        setState((prev) => ({
-          ...prev,
-          linkNext: "/production",
+        setState((prevState) => ({
+          ...prevState,
+          noWo: null,
+          colorCode: "-",
+          lotNo: "-",
+          numberStart: null,
+          numberEnd: null,
+          nextBag: "",
         }));
       }
+
+      //*data yang akan diprint dipassing lewat return dataPost sekalian post data ke DB
+      return _dataPrint;
     } catch (error) {
       if (
         error.response &&
@@ -362,13 +402,6 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {/* <select>
-                    <option>Trial, New Product</option>
-                    <option>Reprint, Label Broken</option>
-                    <option>Reprint, Label Return</option>
-                    <option>Reprint, Qty Change</option>
-                    <option>Revise, Revise Production</option>
-                  </select> */}
                   <Select
                     value={selectedReason}
                     onChange={setSelectedReason}
@@ -438,7 +471,7 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {numberStart ? (
+                  {numberStart !== null || numberStart === "" ? (
                     <p className="text-xl font-semibold px-3">{numberStart}</p>
                   ) : (
                     <button
@@ -459,7 +492,7 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {numberEnd ? (
+                  {numberEnd !== null || numberEnd === "" ? (
                     <p className="text-xl font-semibold px-3">{numberEnd}</p>
                   ) : (
                     <button
@@ -473,9 +506,9 @@ export default function page() {
                 </div>
               </div>
             </div>
-
             <div className="w-full">
               <ThermalPrinterClient
+                postData={postDataProd}
                 noWo={noWo}
                 numberStart={numberStart}
                 numberEnd={numberEnd}
@@ -498,7 +531,6 @@ export default function page() {
             linkBack={"/production"}
             reprint={"/reprint"}
             linkNext={linkNext}
-            handleButton={handleButton}
           />
         </div>
       </div>

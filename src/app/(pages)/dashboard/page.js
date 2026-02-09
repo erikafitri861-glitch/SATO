@@ -35,6 +35,11 @@ export default function page() {
               <p className={styleTextMenu}>PRODUCTION VOUCHER</p>
             </div>
           </Link>
+          <Link href="/qc">
+            <div className={styleMenu}>
+              <p className={styleTextMenu}>QC VOUCHER</p>
+            </div>
+          </Link>
 
           <button className={styleMenu} onClick={() => handleExit()}>
             <p className={styleTextMenu}>EXIT</p>

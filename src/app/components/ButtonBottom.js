@@ -19,7 +19,7 @@ export default function ButtonBottom({
           BACK
         </button>
       ) : null}
-      {reprint !== "" && reprint !== undefined && reprint !== null ? (
+      {/* {reprint !== "" && reprint !== undefined && reprint !== null ? (
         <button
           onClick={() => router.push(linkBack)}
           className="bg-sky-500 text-white font-medium px-6 py-2 rounded-sm font-semibold disabled:bg-zinc-200 disabled:text-zinc-400"
@@ -36,7 +36,7 @@ export default function ButtonBottom({
         >
           {linkNext === "" || linkNext === "/next" ? "NEXT" : "FINNISH"}
         </button>
-      ) : null}
+      ) : null} */}
     </div>
   );
 }

@@ -24,6 +24,18 @@ export const useProtectPage = () => {
   }, [router]);
 };
 
+export const fullDateToday = () => {
+  const value = new Date();
+  let month = String(value.getMonth() + 1).padStart(2, "0"), //* Menambahkan leading zero jika bulan kurang dari 10
+    day = String(value.getDate()).padStart(2, "0"), //* Menambahkan leading zero jika hari kurang dari 10
+    year = value.getFullYear(),
+    hours = String(value.getHours()).padStart(2, "0"), //* Menambahkan leading zero jika jam kurang dari 10
+    minutes = String(value.getMinutes()).padStart(2, "0"), //* Menambahkan leading zero jika menit kurang dari 10
+    seconds = String(value.getSeconds()).padStart(2, "0"); //* Menambahkan leading zero jika detik kurang dari 10
+
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+};
+
 export const fullDateHourMinutes = () => {
   const value = new Date();
 
