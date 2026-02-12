@@ -177,7 +177,7 @@ export default function page() {
 
   const getDataWO = async (WO) => {
     try {
-      const req = await Request.getDataByWO(WO, "issue");
+      const req = await Request.getDataQcVoucherByWo('2510021336', "issue");
       let _dataPrint = { ...dataPrint };
       _dataPrint.WO = WO;
       _dataPrint.Color = req.I_ITEM_CD;
@@ -521,7 +521,7 @@ export default function page() {
                 scanType={buttonScan.scanType}
                 handleScan={handleScan}
                 isStart={isStart}
-                // scanResultDisplay={getScanResultDisplay()}
+              // scanResultDisplay={getScanResultDisplay()}
               />
             ) : null}
           </div>

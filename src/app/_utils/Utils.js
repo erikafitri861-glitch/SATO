@@ -6,6 +6,7 @@ const instance = axios.create({
   //baseURL: 'http://192.168.1.38:203/',
   //baseURL: "http://localhost:220/",
   // Menggunakan environment variable dengan fallback ke IP lokal
+  //baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:220",
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || "http://192.168.1.225:220",
   headers: {
     "Content-Type": "application/json",

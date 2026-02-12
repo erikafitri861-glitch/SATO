@@ -159,6 +159,22 @@ class request {
       }
     }
   };
+
+  //*QC Voucher
+  getDataQcVoucherByWo = async (wo, type) => {
+    try {
+      const response = await instance.get(`/qc/qc-voucher/`, {
+        params: { wo: wo, type: type },
+      });
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw error.response.data;
+      } else {
+        throw error;
+      }
+    }
+  }
 }
 
 export default new request();
