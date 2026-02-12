@@ -300,7 +300,7 @@ export default function page() {
 
       _dataPrint.PalletNo = palletNo;
       _dataPrint.BagNo = `${String(numberStart).padStart(3, "0")} - ${String(
-        numberEnd
+        numberEnd,
       ).padStart(3, "0")}`;
       _dataPrint.Date = fullDateDayMonthNameYear();
       _dataPrint.Time = fullDateHourMinutes();
@@ -374,7 +374,7 @@ export default function page() {
         {/* <UserID /> */}
         <div id="Menu" className="flex flex-col gap-1">
           <div className={styleHeaderPage}>
-            <p className={styleTextHeaderPage}>ISSUE PRODUCTION VOUCHER</p>
+            <p className={styleTextHeaderPage}>ISSUE QC VOUCHER</p>
           </div>
           <div className="flex flex-col items-center justify-center text-black px-2 gap-3">
             <ToastContainer
@@ -395,23 +395,23 @@ export default function page() {
             >
               <div className="grid grid-cols-12 w-full">
                 <div className="col-span-5">
-                  <p className="text-xl">Scan WO</p>
+                  <p className="text-xl">Scan QR</p>
                 </div>
 
                 <div className="col-span-1">
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {noWo ? (
+                  {hasilScanNumber ? (
                     <p className="text-xl font-semibold bg-yellow-300 rounded-lg px-3 w-fit">
-                      {noWo}
+                      {hasilScanNumber}
                     </p>
                   ) : (
                     <button
                       className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-md w-full"
                       onClick={() => handleButtonScan(true, "WO")}
                     >
-                      Scan WO Number
+                      Scan QR Number
                     </button>
                   )}
                 </div>
@@ -424,7 +424,7 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                 {colorCode !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
                       {colorCode}
                     </p>
@@ -448,7 +448,7 @@ export default function page() {
               </div>
               <div className="grid grid-cols-12 w-full">
                 <div className="col-span-5">
-                  <p className="text-xl">Start Bag</p>
+                  <p className="text-xl">Bag</p>
                 </div>
                 <div className="col-span-1">
                   <p className="text-xl">:</p>
@@ -457,19 +457,13 @@ export default function page() {
                   {numberStart !== null || numberStart === "" ? (
                     <p className="text-xl font-semibold px-3">{numberStart}</p>
                   ) : (
-                    <button
-                      className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-md w-full disabled:bg-zinc-200"
-                      onClick={() => handleButtonScan(true, "start")}
-                      disabled={noWo === null ? true : false}
-                    >
-                      Scan Start Number
-                    </button>
+                    <p className="text-xl font-semibold px-3"> - </p>
                   )}
                 </div>
               </div>
               <div className="grid grid-cols-12 w-full">
                 <div className="col-span-5">
-                  <p className="text-xl">End Bag</p>
+                  <p className="text-xl">Pallet No</p>
                 </div>
                 <div className="col-span-1">
                   <p className="text-xl">:</p>
@@ -478,19 +472,13 @@ export default function page() {
                   {numberEnd !== null || numberEnd === "" ? (
                     <p className="text-xl font-semibold px-3">{numberEnd}</p>
                   ) : (
-                    <button
-                      className="rounded-lg bg-blue-400 text-white font-semibold px-3 py-1 shadow-sm w-full disabled:bg-zinc-200"
-                      onClick={() => handleButtonScan(true, "end")}
-                      disabled={numberStart === null ? true : false}
-                    >
-                      Scan End Number
-                    </button>
+                    <p className="text-xl font-semibold px-3"> - </p>
                   )}
                 </div>
               </div>
               <div className="grid grid-cols-12 w-full">
                 <div className="col-span-5">
-                  <p className="text-xl">Next Bag</p>
+                  <p className="text-xl">NG Bag</p>
                 </div>
                 <div className="col-span-1">
                   <p className="text-xl">:</p>
@@ -502,6 +490,42 @@ export default function page() {
                     <p className="text-xl font-semibold px-3"> - </p>
                   )}
                 </div>
+              </div>
+
+              <div className="grid grid-cols-12 w-full">
+                <div className="col-span-5">
+                  <p className="text-xl">OK Bag</p>
+                </div>
+                <div className="col-span-1">
+                  <p className="text-xl">:</p>
+                </div>
+                <div className="col-span-6">
+                  {nextBag ? (
+                    <p className="text-xl font-semibold px-3">{nextBag}</p>
+                  ) : (
+                    <p className="text-xl font-semibold px-3"> - </p>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-12 w-full">
+              <div className="col-span-5">
+                <p className="text-xl">Total W</p>
+              </div>
+              <div className="col-span-1">
+                <p className="text-xl">:</p>
+              </div>
+              <div className="col-span-5">
+                {colorCode !== "-" ? (
+                  <p className="text-xl text-black font-semibold px-3">
+                    {colorCode}
+                  </p>
+                ) : (
+                  <p className="text-xl text-black font-semibold px-3">-</p>
+                )}
+              </div>
+              <div className="col-span-1">
+                <p className="text-xl">KG</p>
               </div>
             </div>
 
@@ -521,7 +545,7 @@ export default function page() {
                 scanType={buttonScan.scanType}
                 handleScan={handleScan}
                 isStart={isStart}
-              // scanResultDisplay={getScanResultDisplay()}
+                // scanResultDisplay={getScanResultDisplay()}
               />
             ) : null}
           </div>
