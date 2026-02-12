@@ -114,7 +114,8 @@ export default function page() {
       setState((prev) => ({ ...prev, PIC: getPIC, dataPrint: _dataPrint }));
     }
 
-    // getDataWO("2511022000");
+    //*Reqeust untuk test
+    //getDataWO("2510021336");
     // getStartBag("2511022000001");
     // getEndBag("2511022000040");
     //getEndBag("25110220000870018");
@@ -183,25 +184,27 @@ export default function page() {
 
   const getDataWO = async (WO) => {
     try {
-      const req = await Request.getDataByWO(WO, "issue");
+      const req = await Request.getDataQcVoucherByWo(WO, "issue");
+      console.log('req datawo', req)
       let _dataPrint = { ...dataPrint };
       _dataPrint.WO = WO;
-      _dataPrint.Color = req.I_ITEM_CD;
-      _dataPrint.Lot = req.I_SCH_LOT_NO;
-      _dataPrint.TotBags = req.Kelipatan_Bag;
-      _dataPrint.QtyBag = req.LOT_QTY;
-      _dataPrint.TotalWeight = req.I_PO_QTY;
-      _dataPrint.LastBags = req.LOT_QTY;
+      _dataPrint.Color = req.COLOR;
+      _dataPrint.Lot = req.LOT;
+      // _dataPrint.TotBags = req.Kelipatan_Bag;
+      // _dataPrint.QtyBag = req.BagQty;
+      _dataPrint.TotalWeight = req.totalNetW;
+      // _dataPrint.LastBags = req.LOT_QTY;
 
       setState((prev) => ({
         ...prev,
         noWo: WO,
-        colorCode: req.I_ITEM_CD,
-        lotNo: req.I_SCH_LOT_NO,
-        kelipatanBag: req.Kelipatan_Bag,
-        QtyBag: req.LOT_QTY,
-        TotalWeight: req.I_PO_QTY,
-        LastBagQty: req.LOT_QTY,
+        colorCode: req.COLOR,
+        lotNo: req.LOT,
+        palletNo: req.PalletNo,
+        bag: req.BagQty,
+        NGBag: req.BagNG,
+        OKBag: req.BagOK,
+        TotalW: req.TotalNetW,
         dataPrint: _dataPrint,
       }));
     } catch (error) {
@@ -490,7 +493,7 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {NGBag ? (
+                  {NGBag !== null && OKBag !== "-" ? (
                     <p className="text-xl font-semibold px-3">{NGBag}</p>
                   ) : (
                     <p className="text-xl font-semibold px-3"> - </p>
@@ -551,7 +554,7 @@ export default function page() {
                 scanType={buttonScan.scanType}
                 handleScan={handleScan}
                 isStart={isStart}
-                // scanResultDisplay={getScanResultDisplay()}
+              // scanResultDisplay={getScanResultDisplay()}
               />
             ) : null}
           </div>
