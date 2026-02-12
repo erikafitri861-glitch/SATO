@@ -52,20 +52,23 @@ export default function page() {
     noWoLastBag: null,
     colorCode: "-",
     lotNo: "-",
-    palletNo: "",
+    palletNo: "-",
     buttonScan: emptyButttonScan,
     isStart: false,
     isDisabledPrint: true,
     hasilScanNumber: "",
     numberStart: null,
     numberEnd: null,
-    nextBag: "",
+    bag: "-",
+    OKBag: "-",
+    NGBag: "-",
     statusNumberBag: "",
     scanResult: null,
     linkNext: "",
     QtyBag: "",
     LastBagQty: "",
     TotalWeight: "",
+    TotalW: "-",
     PIC: "",
     dataPrint: emptyDataPrint,
   };
@@ -82,13 +85,16 @@ export default function page() {
       hasilScanNumber,
       numberStart,
       numberEnd,
-      nextBag,
+      OKBag,
+      bag,
       statusNumberBag,
       linkNext,
       scanResult,
       QtyBag,
+      NGBag,
       LastBagQty,
       TotalWeight,
+      TotalW,
       PIC,
       dataPrint,
     },
@@ -402,9 +408,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {hasilScanNumber ? (
+                  {noWo ? (
                     <p className="text-xl font-semibold bg-yellow-300 rounded-lg px-3 w-fit">
-                      {hasilScanNumber}
+                      {noWo}
                     </p>
                   ) : (
                     <button
@@ -424,7 +430,7 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                 {colorCode !== "-" ? (
+                  {colorCode !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
                       {colorCode}
                     </p>
@@ -454,8 +460,8 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {numberStart !== null || numberStart === "" ? (
-                    <p className="text-xl font-semibold px-3">{numberStart}</p>
+                  {bag !== null || bag === "-" ? (
+                    <p className="text-xl font-semibold px-3">{bag}</p>
                   ) : (
                     <p className="text-xl font-semibold px-3"> - </p>
                   )}
@@ -469,8 +475,8 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {numberEnd !== null || numberEnd === "" ? (
-                    <p className="text-xl font-semibold px-3">{numberEnd}</p>
+                  {palletNo !== null && palletNo !== "-" ? (
+                    <p className="text-xl font-semibold px-3">{palletNo}</p>
                   ) : (
                     <p className="text-xl font-semibold px-3"> - </p>
                   )}
@@ -484,8 +490,8 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {nextBag ? (
-                    <p className="text-xl font-semibold px-3">{nextBag}</p>
+                  {NGBag ? (
+                    <p className="text-xl font-semibold px-3">{NGBag}</p>
                   ) : (
                     <p className="text-xl font-semibold px-3"> - </p>
                   )}
@@ -500,8 +506,8 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {nextBag ? (
-                    <p className="text-xl font-semibold px-3">{nextBag}</p>
+                  {OKBag !== null && OKBag !== "-" ? (
+                    <p className="text-xl font-semibold px-3">{OKBag}</p>
                   ) : (
                     <p className="text-xl font-semibold px-3"> - </p>
                   )}
@@ -516,9 +522,9 @@ export default function page() {
                 <p className="text-xl">:</p>
               </div>
               <div className="col-span-5">
-                {colorCode !== "-" ? (
+                {TotalW !== "-" ? (
                   <p className="text-xl text-black font-semibold px-3">
-                    {colorCode}
+                    {TotalW}
                   </p>
                 ) : (
                   <p className="text-xl text-black font-semibold px-3">-</p>
