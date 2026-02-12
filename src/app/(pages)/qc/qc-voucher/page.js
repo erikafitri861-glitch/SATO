@@ -115,7 +115,7 @@ export default function page() {
     }
 
     // getDataWO("2511022000");
-    // getStartBag("2511022000001");
+    //getStartBag("2511022000001");
     // getEndBag("2511022000040");
     //getEndBag("25110220000870018");
   }, [hasilScanNumber, isStart, scanResult]);
