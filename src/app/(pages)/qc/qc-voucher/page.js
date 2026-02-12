@@ -527,7 +527,7 @@ export default function page() {
           </div>
 
           <ButtonBottom
-            linkBack={"/production"}
+            linkBack={"/qc"}
             reprint={"/reprint"}
             linkNext={linkNext}
           />

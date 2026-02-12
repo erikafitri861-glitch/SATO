@@ -23,27 +23,31 @@ export default function page() {
 
         <div id="Menu" className="flex flex-col gap-3">
           <div className={styleHeaderPage}>
-            <p className={styleTextHeaderPage}>PRODUCTION VOUCHER</p>
+            <p className={styleTextHeaderPage}>QC Voucher</p>
           </div>
-
-          <Link href="/production/check-wo-bag">
+          <Link href="/qc/qc-voucher">
             <div className={styleMenu}>
-              <p className={styleTextMenu}>CHECK WO BAG</p>
+              <p className={styleTextMenu}>Issue QC Voucher</p>
             </div>
           </Link>
-          <Link href="/production/production-voucher">
+          <Link href="/qc/trial-mode">
             <div className={styleMenu}>
-              <p className={styleTextMenu}>ISSUE PRODUCTION VOUCHER</p>
+              <p className={styleTextMenu}>Trial Mode</p>
             </div>
           </Link>
-          <Link href="/production/trial-mode">
+          <Link href="/qc/qc-adjustIN">
             <div className={styleMenu}>
-              <p className={styleTextMenu}>TRIAL MODE</p>
+              <p className={styleTextMenu}>Adjust IN</p>
+            </div>
+          </Link>
+          <Link href="/qc/qc-adjustOUT">
+            <div className={styleMenu}>
+              <p className={styleTextMenu}>Adjust OUT</p>
             </div>
           </Link>
           <Link href="/dashboard">
             <div className={styleMenu}>
-              <p className={styleTextMenu}>BACK</p>
+              <p className={styleTextMenu}>Back</p>
             </div>
           </Link>
         </div>
