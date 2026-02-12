@@ -200,142 +200,9 @@ export default function ThermalPrinterClient({
     await writeRawTspl(encoder.encode("HOME\r\n"));
     await new Promise((resolve) => setTimeout(resolve, 800));
 
-    // const updatedDataPrint = await postData();
-    // const dataPrint = updatedDataPrint;
-    // const printLabel = `
-    // SIZE 50 mm,160 mm
-    // GAP 3 mm,0 mm
-    // DIRECTION 0
-    // REFERENCE 0,0
-    // SET TEAR OFF 0
-    // SPEED 4
-    // DENSITY 10
-    // CLS
-
-    // QRCODE 20,8,"L",5,"A",0,"${hasilScan}"
-    // TEXT 224,8,"2",0,1,1,"${dataPrint.Color}"
-    // TEXT 224,40,"2",0,1,1,"${dataPrint.Lot}"
-    // TEXT 224,72,"2",0,1,1,"Pallet No.${dataPrint.PalletNo}"
-    // TEXT 224,104,"2",0,1,1,"Shift ${dataPrint.Shift}"
-
-    // BOX 20, 192, 224, 700, 1
-    // TEXT 28,600,"1",270,2,2, "Production Voucher"
-    // BAR 64, 192, 1, 488
-
-    // QRCODE 88, 672,"L",5,"A",270,"${hasilScan}"
-    // BAR 64, 568, 160, 1
-
-    // TEXT 72,536,"2",270,1,1,"WO"
-    // TEXT 72,416,"1",270,2,2,"${dataPrint.WO}"
-    // BAR 112, 192, 1, 360
-
-    // TEXT 120,536,"2",270,1,1,"Color"
-    // TEXT 120,416,"1",270,2,2,"${dataPrint.Color}"
-    // BAR 160, 192, 1, 360
-
-    // TEXT 168,536,"2",270,1,1,"Lot"
-    // TEXT 168,416,"1",270,2,2,"${dataPrint.Lot}"
-    // BAR 64, 448, 160, 1
-
-    // TEXT 232,676,"2",270,1,1,"Date"
-    // TEXT 232,592,"2",270,1,1,"${dataPrint.Date}"
-    // BAR 258, 448, 1, 240
-
-    // TEXT 262,676,"2",270,1,1,"No."
-    // TEXT 262,592,"2",270,1,1,"${dataPrint.BagNo}"
-    // BAR 288, 448, 1, 240
-
-    // TEXT 292,676,"2",270,1,1,"Qty"
-    // TEXT 292,592,"2",270,1,1,"${dataPrint.QtyBag} KG"
-    // BAR 318, 448, 1, 240
-
-    // TEXT 322,676,"2",270,1,1,"Total"
-    // TEXT 322,592,"2",270,1,1,"${dataPrint.TotalWeight} KG"
-    // BAR 348, 448, 1, 240
-
-    // TEXT 352,676,"2",270,1,1,"${dataPrint.Reason}"
-
-    // TEXT 232,432,"2",270,1,1,"Time"
-    // TEXT 232,288,"2",270,1,1,"${dataPrint.Time}"
-    // BAR 258, 192, 1, 240
-
-    // TEXT 262,432,"2",270,1,1,"Tot Bags"
-    // TEXT 262,288,"2",270,1,1,"${dataPrint.TotBags} Bags"
-    // BAR 288, 192, 1, 240
-
-    // TEXT 292,432,"2",270,1,1,"Last Bags"
-    // TEXT 292,288,"2",270,1,1,"${dataPrint.LastBags} KG"
-    // BAR 318, 192, 1, 240
-
-    // TEXT 322,432,"2",270,1,1,"Pallet No"
-    // TEXT 322,288,"2",270,1,1,"${dataPrint.PalletNo}"
-    // BAR 348, 192, 1, 240
-
-    // TEXT 352,432,"2",270,1,1,"PIC"
-    // TEXT 352,288,"2",270,1,1,"${dataPrint.PIC}"
-    // BAR 378, 192, 1, 240
-
-    // BOX 20, 736, 224, 1260, 1
-    // TEXT 28,1176,"1",270,2,2, "Production Voucher"
-    // BAR 64, 736, 1, 488
-
-    // QRCODE 88, 1232,"L",5,"A",270,"${hasilScan}"
-    // BAR 64, 1112, 160, 1
-
-    // TEXT 72,1096,"2",270,1,1,"WO"
-    // TEXT 72,976,"1",270,2,2,"${dataPrint.WO}"
-    // BAR 112, 736, 1, 360
-
-    // TEXT 120,1096,"2",270,1,1,"Color"
-    // TEXT 120,976,"1",270,2,2,"${dataPrint.Color}"
-    // BAR 160, 736, 1, 360
-
-    // TEXT 168,1096,"2",270,1,1,"Lot"
-    // TEXT 168,976,"1",270,2,2,"${dataPrint.Lot}"
-    // BAR 64, 1008, 160, 1
-
-    // TEXT 232, 1236,"2",270,1,1,"Date"
-    // TEXT 232,1152,"2",270,1,1,"${dataPrint.Date}"
-    // BAR 258, 1008, 1, 240
-
-    // TEXT 262, 1236,"2",270,1,1,"No."
-    // TEXT 262,1152,"2",270,1,1,"${dataPrint.BagNo}"
-    // BAR 288, 1008, 1, 240
-
-    // TEXT 292, 1236,"2",270,1,1,"Qty"
-    // TEXT 292,1152,"2",270,1,1,"${dataPrint.QtyBag} KG"
-    // BAR 318, 1008, 1, 240
-
-    // TEXT 322, 1236,"2",270,1,1,"Total"
-    // TEXT 322,1152,"2",270,1,1,"${dataPrint.TotalWeight} KG"
-    // BAR 348, 1008, 1, 240
-
-    // TEXT 352, 1236,"2",270,1,1,"${dataPrint.Reason}"
-
-    // TEXT 232,992,"2",270,1,1,"Time"
-    // TEXT 232,848,"2",270,1,1,"${dataPrint.Time}"
-    // BAR 258, 736, 1, 240
-
-    // TEXT 262,992,"2",270,1,1,"Tot Bags"
-    // TEXT 262,848,"2",270,1,1,"${dataPrint.TotBags} Bags"
-    // BAR 288, 736, 1, 240
-
-    // TEXT 292,992,"2",270,1,1,"Last Bags"
-    // TEXT 292,848,"2",270,1,1,"${dataPrint.LastBags} KG"
-    // BAR 318, 736, 1, 240
-
-    // TEXT 322,992,"2",270,1,1,"Pallet No"
-    // TEXT 322,848,"2",270,1,1,"${dataPrint.PalletNo}"
-    // BAR 348, 736, 1, 240
-
-    // TEXT 352,992,"2",270,1,1,"PIC"
-    // TEXT 352,848,"2",270,1,1,"${dataPrint.PIC}"
-    // BAR 378, 736, 1, 240
-
-    // PRINT 1,1
-    // `;
-
-    const printLabelTest = `
+    const updatedDataPrint = await postData();
+    const dataPrint = updatedDataPrint;
+    const printLabel = `
     SIZE 50 mm,160 mm
     GAP 3 mm,0 mm
     DIRECTION 0
@@ -345,129 +212,263 @@ export default function ThermalPrinterClient({
     DENSITY 10
     CLS
 
-    QRCODE 20,8,"L",5,"A",0,"hasilScan}"
-    TEXT 224,8,"2",0,1,1,"dataPrint.Color}"
-    TEXT 224,40,"2",0,1,1,"dataPrint.Lot}"
-    TEXT 224,72,"2",0,1,1,"Pallet No.dataPrint.PalletNo}"
-    TEXT 224,104,"2",0,1,1,"Shift dataPrint.Shift}"
+    QRCODE 20,8,"L",5,"A",0,"${hasilScan}"
+    TEXT 224,8,"2",0,1,1,"${dataPrint.Color}"
+    TEXT 224,40,"2",0,1,1,"${dataPrint.Lot}"
+    TEXT 224,72,"2",0,1,1,"Pallet No.${dataPrint.PalletNo}"
+    TEXT 224,104,"2",0,1,1,"Shift ${dataPrint.Shift}"
 
     BOX 20, 192, 224, 700, 1
     TEXT 28,600,"1",270,2,2, "Production Voucher"
     BAR 64, 192, 1, 488
-    
-    QRCODE 88, 672,"L",5,"A",270,"hasilScan}"
+
+    QRCODE 88, 672,"L",5,"A",270,"${hasilScan}"
     BAR 64, 568, 160, 1
-    
+
     TEXT 72,536,"2",270,1,1,"WO"
-    TEXT 72,416,"1",270,2,2,"dataPrint.WO}"
+    TEXT 72,416,"1",270,2,2,"${dataPrint.WO}"
     BAR 112, 192, 1, 360
 
     TEXT 120,536,"2",270,1,1,"Color"
-    TEXT 120,416,"1",270,2,2,"dataPrint.Color}"
+    TEXT 120,416,"1",270,2,2,"${dataPrint.Color}"
     BAR 160, 192, 1, 360
 
     TEXT 168,536,"2",270,1,1,"Lot"
-    TEXT 168,416,"1",270,2,2,"dataPrint.Lot}"
+    TEXT 168,416,"1",270,2,2,"${dataPrint.Lot}"
     BAR 64, 448, 160, 1
 
     TEXT 232,676,"2",270,1,1,"Date"
-    TEXT 232,592,"2",270,1,1,"dataPrint.Date}"
+    TEXT 232,592,"2",270,1,1,"${dataPrint.Date}"
     BAR 258, 448, 1, 240
 
     TEXT 262,676,"2",270,1,1,"No."
-    TEXT 262,592,"2",270,1,1,"dataPrint.BagNo}"
+    TEXT 262,592,"2",270,1,1,"${dataPrint.BagNo}"
     BAR 288, 448, 1, 240
 
     TEXT 292,676,"2",270,1,1,"Qty"
-    TEXT 292,592,"2",270,1,1,"dataPrint.QtyBag} KG"
+    TEXT 292,592,"2",270,1,1,"${dataPrint.QtyBag} KG"
     BAR 318, 448, 1, 240
 
     TEXT 322,676,"2",270,1,1,"Total"
-    TEXT 322,592,"2",270,1,1,"dataPrint.TotalWeight} KG"
+    TEXT 322,592,"2",270,1,1,"${dataPrint.TotalWeight} KG"
     BAR 348, 448, 1, 240
 
-    TEXT 352,676,"2",270,1,1,"dataPrint.Reason}"
-    
+    TEXT 352,676,"2",270,1,1,"${dataPrint.Reason}"
+
     TEXT 232,432,"2",270,1,1,"Time"
-    TEXT 232,288,"2",270,1,1,"dataPrint.Time}"
+    TEXT 232,288,"2",270,1,1,"${dataPrint.Time}"
     BAR 258, 192, 1, 240
 
     TEXT 262,432,"2",270,1,1,"Tot Bags"
-    TEXT 262,288,"2",270,1,1,"dataPrint.TotBags} Bags"
+    TEXT 262,288,"2",270,1,1,"${dataPrint.TotBags} Bags"
     BAR 288, 192, 1, 240
 
     TEXT 292,432,"2",270,1,1,"Last Bags"
-    TEXT 292,288,"2",270,1,1,"dataPrint.LastBags} KG"
+    TEXT 292,288,"2",270,1,1,"${dataPrint.LastBags} KG"
     BAR 318, 192, 1, 240
 
     TEXT 322,432,"2",270,1,1,"Pallet No"
-    TEXT 322,288,"2",270,1,1,"dataPrint.PalletNo}"
+    TEXT 322,288,"2",270,1,1,"${dataPrint.PalletNo}"
     BAR 348, 192, 1, 240
 
     TEXT 352,432,"2",270,1,1,"PIC"
-    TEXT 352,288,"2",270,1,1,"dataPrint.PIC}"
+    TEXT 352,288,"2",270,1,1,"${dataPrint.PIC}"
     BAR 378, 192, 1, 240
 
     BOX 20, 736, 224, 1260, 1
     TEXT 28,1176,"1",270,2,2, "Production Voucher"
     BAR 64, 736, 1, 488
-    
-    QRCODE 88, 1232,"L",5,"A",270,"hasilScan}"
+
+    QRCODE 88, 1232,"L",5,"A",270,"${hasilScan}"
     BAR 64, 1112, 160, 1
-    
+
     TEXT 72,1096,"2",270,1,1,"WO"
-    TEXT 72,976,"1",270,2,2,"dataPrint.WO}"
+    TEXT 72,976,"1",270,2,2,"${dataPrint.WO}"
     BAR 112, 736, 1, 360
 
     TEXT 120,1096,"2",270,1,1,"Color"
-    TEXT 120,976,"1",270,2,2,"dataPrint.Color}"
+    TEXT 120,976,"1",270,2,2,"${dataPrint.Color}"
     BAR 160, 736, 1, 360
 
     TEXT 168,1096,"2",270,1,1,"Lot"
-    TEXT 168,976,"1",270,2,2,"dataPrint.Lot}"
+    TEXT 168,976,"1",270,2,2,"${dataPrint.Lot}"
     BAR 64, 1008, 160, 1
 
     TEXT 232, 1236,"2",270,1,1,"Date"
-    TEXT 232,1152,"2",270,1,1,"dataPrint.Date}"
+    TEXT 232,1152,"2",270,1,1,"${dataPrint.Date}"
     BAR 258, 1008, 1, 240
 
     TEXT 262, 1236,"2",270,1,1,"No."
-    TEXT 262,1152,"2",270,1,1,"dataPrint.BagNo}"
+    TEXT 262,1152,"2",270,1,1,"${dataPrint.BagNo}"
     BAR 288, 1008, 1, 240
 
     TEXT 292, 1236,"2",270,1,1,"Qty"
-    TEXT 292,1152,"2",270,1,1,"dataPrint.QtyBag} KG"
+    TEXT 292,1152,"2",270,1,1,"${dataPrint.QtyBag} KG"
     BAR 318, 1008, 1, 240
 
     TEXT 322, 1236,"2",270,1,1,"Total"
-    TEXT 322,1152,"2",270,1,1,"dataPrint.TotalWeight} KG"
+    TEXT 322,1152,"2",270,1,1,"${dataPrint.TotalWeight} KG"
     BAR 348, 1008, 1, 240
 
-    TEXT 352, 1236,"2",270,1,1,"dataPrint.Reason}"
-    
+    TEXT 352, 1236,"2",270,1,1,"${dataPrint.Reason}"
+
     TEXT 232,992,"2",270,1,1,"Time"
-    TEXT 232,848,"2",270,1,1,"dataPrint.Time}"
+    TEXT 232,848,"2",270,1,1,"${dataPrint.Time}"
     BAR 258, 736, 1, 240
 
     TEXT 262,992,"2",270,1,1,"Tot Bags"
-    TEXT 262,848,"2",270,1,1,"dataPrint.TotBags} Bags"
+    TEXT 262,848,"2",270,1,1,"${dataPrint.TotBags} Bags"
     BAR 288, 736, 1, 240
 
     TEXT 292,992,"2",270,1,1,"Last Bags"
-    TEXT 292,848,"2",270,1,1,"dataPrint.LastBags} KG"
+    TEXT 292,848,"2",270,1,1,"${dataPrint.LastBags} KG"
     BAR 318, 736, 1, 240
 
     TEXT 322,992,"2",270,1,1,"Pallet No"
-    TEXT 322,848,"2",270,1,1,"dataPrint.PalletNo}"
+    TEXT 322,848,"2",270,1,1,"${dataPrint.PalletNo}"
     BAR 348, 736, 1, 240
 
     TEXT 352,992,"2",270,1,1,"PIC"
-    TEXT 352,848,"2",270,1,1,"dataPrint.PIC}"
+    TEXT 352,848,"2",270,1,1,"${dataPrint.PIC}"
     BAR 378, 736, 1, 240
 
     PRINT 1,1
     `;
-    await writeRawTspl(encoder.encode(printLabelTest));
+
+    await writeRawTspl(encoder.encode(printLabel));
+    // const printLabelTest = `
+    // SIZE 50 mm,160 mm
+    // GAP 3 mm,0 mm
+    // DIRECTION 0
+    // REFERENCE 0,0
+    // SET TEAR OFF 0
+    // SPEED 4
+    // DENSITY 10
+    // CLS
+
+    // QRCODE 20,8,"L",5,"A",0,"hasilScan}"
+    // TEXT 224,8,"2",0,1,1,"dataPrint.Color}"
+    // TEXT 224,40,"2",0,1,1,"dataPrint.Lot}"
+    // TEXT 224,72,"2",0,1,1,"Pallet No.dataPrint.PalletNo}"
+    // TEXT 224,104,"2",0,1,1,"Shift dataPrint.Shift}"
+
+    // BOX 20, 192, 224, 700, 1
+    // TEXT 28,600,"1",270,2,2, "Production Voucher"
+    // BAR 64, 192, 1, 488
+
+    // QRCODE 88, 672,"L",5,"A",270,"hasilScan}"
+    // BAR 64, 568, 160, 1
+
+    // TEXT 72,536,"2",270,1,1,"WO"
+    // TEXT 72,416,"1",270,2,2,"dataPrint.WO}"
+    // BAR 112, 192, 1, 360
+
+    // TEXT 120,536,"2",270,1,1,"Color"
+    // TEXT 120,416,"1",270,2,2,"dataPrint.Color}"
+    // BAR 160, 192, 1, 360
+
+    // TEXT 168,536,"2",270,1,1,"Lot"
+    // TEXT 168,416,"1",270,2,2,"dataPrint.Lot}"
+    // BAR 64, 448, 160, 1
+
+    // TEXT 232,676,"2",270,1,1,"Date"
+    // TEXT 232,592,"2",270,1,1,"dataPrint.Date}"
+    // BAR 258, 448, 1, 240
+
+    // TEXT 262,676,"2",270,1,1,"No."
+    // TEXT 262,592,"2",270,1,1,"dataPrint.BagNo}"
+    // BAR 288, 448, 1, 240
+
+    // TEXT 292,676,"2",270,1,1,"Qty"
+    // TEXT 292,592,"2",270,1,1,"dataPrint.QtyBag} KG"
+    // BAR 318, 448, 1, 240
+
+    // TEXT 322,676,"2",270,1,1,"Total"
+    // TEXT 322,592,"2",270,1,1,"dataPrint.TotalWeight} KG"
+    // BAR 348, 448, 1, 240
+
+    // TEXT 352,676,"2",270,1,1,"dataPrint.Reason}"
+
+    // TEXT 232,432,"2",270,1,1,"Time"
+    // TEXT 232,288,"2",270,1,1,"dataPrint.Time}"
+    // BAR 258, 192, 1, 240
+
+    // TEXT 262,432,"2",270,1,1,"Tot Bags"
+    // TEXT 262,288,"2",270,1,1,"dataPrint.TotBags} Bags"
+    // BAR 288, 192, 1, 240
+
+    // TEXT 292,432,"2",270,1,1,"Last Bags"
+    // TEXT 292,288,"2",270,1,1,"dataPrint.LastBags} KG"
+    // BAR 318, 192, 1, 240
+
+    // TEXT 322,432,"2",270,1,1,"Pallet No"
+    // TEXT 322,288,"2",270,1,1,"dataPrint.PalletNo}"
+    // BAR 348, 192, 1, 240
+
+    // TEXT 352,432,"2",270,1,1,"PIC"
+    // TEXT 352,288,"2",270,1,1,"dataPrint.PIC}"
+    // BAR 378, 192, 1, 240
+
+    // BOX 20, 736, 224, 1260, 1
+    // TEXT 28,1176,"1",270,2,2, "Production Voucher"
+    // BAR 64, 736, 1, 488
+
+    // QRCODE 88, 1232,"L",5,"A",270,"hasilScan}"
+    // BAR 64, 1112, 160, 1
+
+    // TEXT 72,1096,"2",270,1,1,"WO"
+    // TEXT 72,976,"1",270,2,2,"dataPrint.WO}"
+    // BAR 112, 736, 1, 360
+
+    // TEXT 120,1096,"2",270,1,1,"Color"
+    // TEXT 120,976,"1",270,2,2,"dataPrint.Color}"
+    // BAR 160, 736, 1, 360
+
+    // TEXT 168,1096,"2",270,1,1,"Lot"
+    // TEXT 168,976,"1",270,2,2,"dataPrint.Lot}"
+    // BAR 64, 1008, 160, 1
+
+    // TEXT 232, 1236,"2",270,1,1,"Date"
+    // TEXT 232,1152,"2",270,1,1,"dataPrint.Date}"
+    // BAR 258, 1008, 1, 240
+
+    // TEXT 262, 1236,"2",270,1,1,"No."
+    // TEXT 262,1152,"2",270,1,1,"dataPrint.BagNo}"
+    // BAR 288, 1008, 1, 240
+
+    // TEXT 292, 1236,"2",270,1,1,"Qty"
+    // TEXT 292,1152,"2",270,1,1,"dataPrint.QtyBag} KG"
+    // BAR 318, 1008, 1, 240
+
+    // TEXT 322, 1236,"2",270,1,1,"Total"
+    // TEXT 322,1152,"2",270,1,1,"dataPrint.TotalWeight} KG"
+    // BAR 348, 1008, 1, 240
+
+    // TEXT 352, 1236,"2",270,1,1,"dataPrint.Reason}"
+
+    // TEXT 232,992,"2",270,1,1,"Time"
+    // TEXT 232,848,"2",270,1,1,"dataPrint.Time}"
+    // BAR 258, 736, 1, 240
+
+    // TEXT 262,992,"2",270,1,1,"Tot Bags"
+    // TEXT 262,848,"2",270,1,1,"dataPrint.TotBags} Bags"
+    // BAR 288, 736, 1, 240
+
+    // TEXT 292,992,"2",270,1,1,"Last Bags"
+    // TEXT 292,848,"2",270,1,1,"dataPrint.LastBags} KG"
+    // BAR 318, 736, 1, 240
+
+    // TEXT 322,992,"2",270,1,1,"Pallet No"
+    // TEXT 322,848,"2",270,1,1,"dataPrint.PalletNo}"
+    // BAR 348, 736, 1, 240
+
+    // TEXT 352,992,"2",270,1,1,"PIC"
+    // TEXT 352,848,"2",270,1,1,"dataPrint.PIC}"
+    // BAR 378, 736, 1, 240
+
+    // PRINT 1,1
+    // `;
+    // await writeRawTspl(encoder.encode(printLabelTest));
   }
 
   return (
@@ -475,9 +476,8 @@ export default function ThermalPrinterClient({
       <div className="flex flex-row items-center gap-2">
         <p className="text-lg">Printer : </p>
         <div
-          className={`${
-            connected ? "bg-green-500" : "bg-red-500"
-          } px-2 py-1 rounded-sm`}
+          className={`${connected ? "bg-green-500" : "bg-red-500"
+            } px-2 py-1 rounded-sm`}
         >
           <p className="font-medium text-white">
             {connected ? "Connected" : "Disconnected"}
@@ -508,7 +508,7 @@ export default function ThermalPrinterClient({
             onClick={() => {
               onPrintBarcodeQr();
             }}
-            // disabled={isDisabledPrint || !connected}
+          // disabled={isDisabledPrint || !connected}
           >
             <MdLocalPrintshop size={30} />
             Print

@@ -522,7 +522,7 @@ export default function page() {
                 scanType={buttonScan.scanType}
                 handleScan={handleScan}
                 isStart={isStart}
-                // scanResultDisplay={getScanResultDisplay()}
+              // scanResultDisplay={getScanResultDisplay()}
               />
             ) : null}
           </div>
