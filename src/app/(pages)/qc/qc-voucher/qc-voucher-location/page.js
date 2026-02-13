@@ -11,6 +11,7 @@ import ThermalPrinterClient from "@/app/components/ThermalPrinterClient";
 import DialogBarcodeScanner from "@/app/components/DialogBarcodeScanner";
 import Request from "@/app/_service/Request";
 import { ToastContainer, toast } from "react-toastify";
+import { useSearchParams } from "next/navigation";
 import {
   fullDateDayMonthNameYear,
   fullDateHourMinutes,
@@ -27,6 +28,7 @@ import { useProtectPage } from "@/app/_utils/BasicFunction";
 
 export default function page() {
   useProtectPage();
+  const searchParams = useSearchParams();
   const emptyButttonScan = {
     isOpen: false,
     scanType: "",
@@ -114,6 +116,19 @@ export default function page() {
       setState((prev) => ({ ...prev, PIC: getPIC, dataPrint: _dataPrint }));
     }
 
+    const wo = searchParams.get("wo");
+    const color = searchParams.get("color");
+    const lot = searchParams.get("lot");
+
+    if (wo && !noWo) {
+      setState((prev) => ({
+        ...prev,
+        noWo: wo,
+        colorCode: color || prev.colorCode,
+        lotNo: lot || prev.lotNo,
+      }));
+    }
+
     //*Reqeust untuk test
     //getDataWO("2510021336");
     //getStartBag("2511022000001");
@@ -157,28 +172,6 @@ export default function page() {
         scanResult: "success",
         isStart: value === "" ? prev.isStart : false,
       }));
-    } else {
-      // if (noWo === value) {
-      //*nonaktifkan checking
-      setState((prev) => {
-        const updates = {
-          ...prev,
-          buttonScan: {
-            ...prev.buttonScan,
-            isOpen: !prev.buttonScan.isOpen,
-          },
-          scanResult: "success",
-          isStart: value === "" ? prev.isStart : false,
-        };
-
-        if (buttonScan.scanType === "start") {
-          updates.numberStart = getStartBag(value);
-        } else if (buttonScan.scanType === "end") {
-          updates.numberEnd = getEndBag(value);
-        }
-
-        return updates;
-      });
     }
   };
 
@@ -207,73 +200,6 @@ export default function page() {
         TotalW: req.TotalNetW,
         dataPrint: _dataPrint,
       }));
-    } catch (error) {
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
-        toast.error(error.response.data.message, styleToastError);
-      } else if (error.message) {
-        toast.error(error.message, styleToastError);
-      } else if (error.errors) {
-        toast.error(error.errors, styleToastError);
-      } else {
-        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
-      }
-    }
-  };
-  const getStartBag = async (data) => {
-    try {
-      const req = await Request.getStartBagByWO(data, "issue");
-      setState((prev) => ({
-        ...prev,
-        numberStart: req.numberBag,
-        statusNumberBag: req.status,
-        palletNo: req.palletNo,
-        dataPrint: _dataPrint,
-      }));
-    } catch (error) {
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
-        toast.error(error.response.data.message, styleToastError);
-      } else if (error.message) {
-        toast.error(error.message, styleToastError);
-      } else if (error.errors) {
-        toast.error(error.errors, styleToastError);
-      } else {
-        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
-      }
-    }
-  };
-  const getEndBag = async (data) => {
-    try {
-      const req = await Request.getEndBagByWO(data, "issue");
-      if (req.status === "OK") {
-        setState((prev) => ({
-          ...prev,
-          numberEnd: req.numberBag,
-          statusNumberBag: req.status,
-          nextBag: req.nextBag,
-          linkNext: "/next",
-        }));
-      } else {
-        //*klo lastbag ubah tombol next menjadi finish
-        //*true itu lastbag
-        setState((prev) => ({
-          ...prev,
-          noWoLastBag: req.WO,
-          numberEnd: req.numberBag,
-          statusNumberBag: req.status,
-          nextBag: "-",
-          LastBagQty: req.lastBagQty,
-          TotalWeight: req.totalWeight,
-          linkNext: "/production",
-        }));
-      }
     } catch (error) {
       if (
         error.response &&

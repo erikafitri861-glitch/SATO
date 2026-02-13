@@ -64,7 +64,7 @@ export default function page() {
     NGBag: "-",
     statusNumberBag: "",
     scanResult: null,
-    linkNext: "",
+    linkNext: null,
     QtyBag: "",
     LastBagQty: "",
     TotalWeight: "",
@@ -115,7 +115,7 @@ export default function page() {
     }
 
     //*Reqeust untuk test
-    //getDataWO("2510021336");
+    getDataWO("2510021336");
     //getStartBag("2511022000001");
     // getEndBag("2511022000040");
     //getEndBag("25110220000870018");
@@ -195,6 +195,12 @@ export default function page() {
       _dataPrint.TotalWeight = req.totalNetW;
       // _dataPrint.LastBags = req.LOT_QTY;
 
+      const nextUrl = `/qc/qc-voucher/qc-voucher-location?wo=${encodeURIComponent(
+        WO
+      )}&color=${encodeURIComponent(req.COLOR)}&lot=${encodeURIComponent(
+        req.LOT
+      )}`;
+
       setState((prev) => ({
         ...prev,
         noWo: WO,
@@ -205,6 +211,7 @@ export default function page() {
         NGBag: req.BagNG,
         OKBag: req.BagOK,
         TotalW: req.TotalNetW,
+        linkNext: nextUrl,
         dataPrint: _dataPrint,
       }));
     } catch (error) {
@@ -385,7 +392,7 @@ export default function page() {
           <div className={styleHeaderPage}>
             <p className={styleTextHeaderPage}>ISSUE QC VOUCHER</p>
           </div>
-          <div className="flex flex-col items-center justify-center text-black px-2 gap-3">
+          <div className="flex flex-col items-center justify-center text-black px-2 gap-3 border-b-1 py-2">
             <ToastContainer
               position="top-right"
               autoClose={5000}
@@ -538,7 +545,7 @@ export default function page() {
               </div>
             </div>
 
-            <div className="w-full">
+            {/* <div className="w-full">
               <ThermalPrinterClient
                 postData={postDataProd}
                 noWo={noWo}
@@ -556,13 +563,13 @@ export default function page() {
                 isStart={isStart}
               // scanResultDisplay={getScanResultDisplay()}
               />
-            ) : null}
+            ) : null} */}
           </div>
 
           <ButtonBottom
             linkBack={"/qc"}
-            reprint={"/reprint"}
-            linkNext={'/qc/qc-voucher/qc-voucher-location'}
+            reprint={null}
+            linkNext={linkNext}
           />
         </div>
       </div>
