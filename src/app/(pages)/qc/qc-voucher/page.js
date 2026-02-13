@@ -114,7 +114,8 @@ export default function page() {
       setState((prev) => ({ ...prev, PIC: getPIC, dataPrint: _dataPrint }));
     }
 
-    // getDataWO("2511022000");
+    //*Reqeust untuk test
+    //getDataWO("2510021336");
     //getStartBag("2511022000001");
     // getEndBag("2511022000040");
     //getEndBag("25110220000870018");
