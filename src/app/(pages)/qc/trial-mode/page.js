@@ -49,14 +49,15 @@ export default function page() {
     Shift: "",
   };
   const initialState = {
-    
+
     Lot: "-",
     Color: "-",
     Bag: "-",
     NGBag: "-",
     OKBag: "-",
     palletNo: "",
-  
+    ScanQR: null
+
   };
   const [
     {
@@ -70,6 +71,7 @@ export default function page() {
       NGBag,
       OKBag,
       palletNo,
+      ScanQR,
       buttonScan,
       isStart,
       isDisabledPrint,
@@ -91,10 +93,10 @@ export default function page() {
 
   const [selectedReason, setSelectedReason] = useState(null);
   const reasonOption = [
-   
+
     { value: "Label Broken", label: "Reprint, Label Broken" },
     { value: "Label Return", label: "Reprint, Label Return" },
-    
+
   ];
 
   useEffect(() => {
@@ -150,7 +152,7 @@ export default function page() {
         scanResult: "success",
         isStart: value === "" ? prev.isStart : false,
       }));
-    } 
+    }
   };
 
   const getDataWO = async (WO) => {
@@ -452,7 +454,7 @@ export default function page() {
                 scanType={buttonScan.scanType}
                 handleScan={handleScan}
                 isStart={isStart}
-                // scanResultDisplay={getScanResultDisplay()}
+              // scanResultDisplay={getScanResultDisplay()}
               />
             ) : null}
           </div>
