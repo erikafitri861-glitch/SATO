@@ -560,7 +560,7 @@ export default function page() {
           </div>
 
           <ButtonBottom
-            linkBack={"/qc/qc-voucher"}
+            linkBack={"/qc"}
             reprint={"/reprint"}
             linkNext={'/qc/qc-voucher/qc-voucher-location'}
           />
