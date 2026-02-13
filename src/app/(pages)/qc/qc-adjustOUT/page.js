@@ -69,10 +69,24 @@ export default function page() {
     TotalWeight: "",
     PIC: "",
     dataPrint: emptyDataPrint,
+    WO: null,
+    lot: "-",
+    Color: "-",
+    LastBag: "-",
+    TotalBefore: "-",
+    TotalAfter: "-",
+    ScanBag: "-",
   };
   const [
     {
       noWo,
+      WO,
+      lot,
+      Color,
+      LastBag,
+      TotalBefore,
+      TotalAfter,
+      ScanBag,
       noWoLastBag,
       colorCode,
       lotNo,
@@ -427,9 +441,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {noWo ? (
+                  {WO ? (
                     <p className="text-xl font-semibold bg-yellow-300 rounded-lg px-3 w-fit">
-                      
+                      {WO}
                     </p>
                   ) : (
                     <button
@@ -451,7 +465,7 @@ export default function page() {
                 </div>
                 <div className="col-span-6">
                   <p className="text-xl text-black font-semibold px-3">
-                    {lotNo}
+                    {Lot}
                   </p>
                 </div>
               </div>
@@ -463,9 +477,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {Color !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {Color}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -480,9 +494,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {LastBag !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {LastBag}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -498,9 +512,9 @@ export default function page() {
                     <p className="text-xl">:</p>
                   </div>
                   <div className="col-span-6">
-                    {colorCode !== "-" ? (
+                    {TotalBefore !== "-" ? (
                       <p className="text-xl text-black font-semibold px-3">
-                        {colorCode}
+                        {TotalBefore}
                       </p>
                     ) : (
                       <div className="grid grid-cols-12">
@@ -522,9 +536,9 @@ export default function page() {
                     <p className="text-xl">:</p>
                   </div>
                   <div className="col-span-6">
-                    {colorCode !== "-" ? (
+                    {TotalAfter !== "-" ? (
                       <p className="text-xl text-black font-semibold px-3">
-                        {colorCode}
+                        {TotalAfter}
                       </p>
                     ) : (
                       <div className="grid grid-cols-12">
@@ -548,9 +562,9 @@ export default function page() {
                 <p className="text-xl">:</p>
               </div>
               <div className="col-span-6">
-                {colorCode !== "-" ? (
+                {ScanBag !== "-" ? (
                   <p className="text-xl text-black font-semibold px-3">
-                    {colorCode}
+                    {ScanBag}
                   </p>
                 ) : (
                   <button
