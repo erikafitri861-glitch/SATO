@@ -49,26 +49,14 @@ export default function page() {
     Shift: "",
   };
   const initialState = {
-    noWo: null,
-    noWoLastBag: null,
-    colorCode: "-",
-    lotNo: "-",
+    
+    Lot: "-",
+    Color: "-",
+    Bag: "-",
+    NGBag: "-",
+    OKBag: "-",
     palletNo: "",
-    buttonScan: emptyButttonScan,
-    isStart: false,
-    isDisabledPrint: true,
-    hasilScanNumber: "",
-    numberStart: null,
-    numberEnd: null,
-    nextBag: "",
-    statusNumberBag: "",
-    scanResult: null,
-    linkNext: "",
-    QtyBag: "",
-    LastBagQty: "",
-    TotalWeight: "",
-    PIC: "",
-    dataPrint: emptyDataPrint,
+  
   };
   const [
     {
@@ -76,6 +64,11 @@ export default function page() {
       noWoLastBag,
       colorCode,
       lotNo,
+      Lot,
+      Color,
+      Bag,
+      NGBag,
+      OKBag,
       palletNo,
       buttonScan,
       isStart,
@@ -98,11 +91,10 @@ export default function page() {
 
   const [selectedReason, setSelectedReason] = useState(null);
   const reasonOption = [
-    { value: "New Product", label: "Trial, New Product" },
+   
     { value: "Label Broken", label: "Reprint, Label Broken" },
     { value: "Label Return", label: "Reprint, Label Return" },
-    { value: "Qty Change ", label: "Reprint, Qty Change" },
-    { value: "Revise Production", label: "Revise Production" },
+    
   ];
 
   useEffect(() => {
@@ -158,29 +150,7 @@ export default function page() {
         scanResult: "success",
         isStart: value === "" ? prev.isStart : false,
       }));
-    } else {
-      // if (noWo === value) {
-      //*nonaktifkan checking
-      setState((prev) => {
-        const updates = {
-          ...prev,
-          buttonScan: {
-            ...prev.buttonScan,
-            isOpen: !prev.buttonScan.isOpen,
-          },
-          scanResult: "success",
-          isStart: value === "" ? prev.isStart : false,
-        };
-
-        if (buttonScan.scanType === "start") {
-          updates.numberStart = getStartBag(value);
-        } else if (buttonScan.scanType === "end") {
-          updates.numberEnd = getEndBag(value);
-        }
-
-        return updates;
-      });
-    }
+    } 
   };
 
   const getDataWO = async (WO) => {
@@ -197,73 +167,6 @@ export default function page() {
         TotalWeight: req.I_PO_QTY,
         LastBagQty: req.LOT_QTY,
       }));
-    } catch (error) {
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
-        toast.error(error.response.data.message, styleToastError);
-      } else if (error.message) {
-        toast.error(error.message, styleToastError);
-      } else if (error.errors) {
-        toast.error(error.errors, styleToastError);
-      } else {
-        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
-      }
-    }
-  };
-  const getStartBag = async (data) => {
-    try {
-      const req = await Request.getStartBagByWO(data, "trial");
-      setState((prev) => ({
-        ...prev,
-        numberStart: req.numberBag,
-        statusNumberBag: req.status,
-        palletNo: req.palletNo,
-      }));
-    } catch (error) {
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
-        toast.error(error.response.data.message, styleToastError);
-      } else if (error.message) {
-        toast.error(error.message, styleToastError);
-      } else if (error.errors) {
-        toast.error(error.errors, styleToastError);
-      } else {
-        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
-      }
-    }
-  };
-  const getEndBag = async (data) => {
-    try {
-      const req = await Request.getEndBagByWO(data, "trial");
-      console.log("getEndBag req", req);
-      if (req.status === "OK") {
-        setState((prev) => ({
-          ...prev,
-          numberEnd: req.numberBag,
-          statusNumberBag: req.status,
-          nextBag: req.nextBag,
-          linkNext: "/next",
-        }));
-      } else {
-        //*klo lastbag ubah tombol next menjadi finish
-        //*true itu lastbag
-        setState((prev) => ({
-          ...prev,
-          noWoLastBag: req.WO,
-          numberEnd: req.numberBag,
-          statusNumberBag: req.status,
-          nextBag: "-",
-          LastBagQty: req.lastBagQty,
-          TotalWeight: req.totalWeight,
-          linkNext: "/production",
-        }));
-      }
     } catch (error) {
       if (
         error.response &&
@@ -418,9 +321,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {noWo ? (
+                  {ScanQR ? (
                     <p className="text-xl font-semibold bg-yellow-300 rounded-lg px-3 w-fit">
-                      {noWo}
+                      {ScanQR}
                     </p>
                   ) : (
                     <button
@@ -441,9 +344,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {Color !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {Color}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -459,7 +362,7 @@ export default function page() {
                 </div>
                 <div className="col-span-6">
                   <p className="text-xl text-black font-semibold px-3">
-                    {lotNo}
+                    {Lot}
                   </p>
                 </div>
               </div>
@@ -471,9 +374,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {Bag !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {Bag}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -488,9 +391,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {palletNo !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {palletNo}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -506,9 +409,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {NGBag !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {NGBag}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -523,9 +426,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {OKBag !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {OKBag}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
