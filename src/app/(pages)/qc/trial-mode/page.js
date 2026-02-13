@@ -53,6 +53,11 @@ export default function page() {
     noWoLastBag: null,
     colorCode: "-",
     lotNo: "-",
+    Lot: "-",
+    Color: "-",
+    Bag: "-",
+    NGBag: "-",
+    OKBag: "-",
     palletNo: "",
     buttonScan: emptyButttonScan,
     isStart: false,
@@ -76,6 +81,11 @@ export default function page() {
       noWoLastBag,
       colorCode,
       lotNo,
+      Lot,
+      Color,
+      Bag,
+      NGBag,
+      OKBag,
       palletNo,
       buttonScan,
       isStart,
@@ -418,9 +428,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {noWo ? (
+                  {ScanQR ? (
                     <p className="text-xl font-semibold bg-yellow-300 rounded-lg px-3 w-fit">
-                      {noWo}
+                      {ScanQR}
                     </p>
                   ) : (
                     <button
@@ -441,9 +451,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {Color !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {Color}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -459,7 +469,7 @@ export default function page() {
                 </div>
                 <div className="col-span-6">
                   <p className="text-xl text-black font-semibold px-3">
-                    {lotNo}
+                    {Lot}
                   </p>
                 </div>
               </div>
@@ -471,9 +481,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {Bag !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {Bag}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -488,9 +498,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {PalletNo !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {PalletNo}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -506,9 +516,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {NGBag !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {NGBag}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
@@ -523,9 +533,9 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  {colorCode !== "-" ? (
+                  {OKBag !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
-                      {colorCode}
+                      {OKBag}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>
