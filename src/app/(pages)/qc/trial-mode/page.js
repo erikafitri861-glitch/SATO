@@ -56,8 +56,8 @@ export default function page() {
     NGBag: "-",
     OKBag: "-",
     palletNo: "",
-    ScanQR: null
-
+    ScanQR: null,
+    buttonScan: emptyButttonScan,
   };
   const [
     {
