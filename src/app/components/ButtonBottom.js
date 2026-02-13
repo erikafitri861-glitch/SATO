@@ -19,7 +19,7 @@ export default function ButtonBottom({
           BACK
         </button>
       ) : null}
-      {/* {reprint !== "" && reprint !== undefined && reprint !== null ? (
+      {reprint !== "" && reprint !== undefined && reprint !== null ? (
         <button
           onClick={() => router.push(linkBack)}
           className="bg-sky-500 text-white font-medium px-6 py-2 rounded-sm font-semibold disabled:bg-zinc-200 disabled:text-zinc-400"
@@ -30,13 +30,13 @@ export default function ButtonBottom({
       ) : null}
       {linkNext !== undefined && linkNext !== null ? (
         <button
-          onClick={handleButton}
+          onClick={linkNext === "" ? handleButton : () => router.push(linkNext)}
           className="bg-lime-500 text-white font-medium px-6 py-2 rounded-sm font-semibold disabled:bg-zinc-200 disabled:text-zinc-400"
           disabled={linkNext === "" ? true : false}
         >
-          {linkNext === "" || linkNext === "/next" ? "NEXT" : "FINNISH"}
+          {linkNext === "" ? "FINNISH" : "NEXT"}
         </button>
-      ) : null} */}
+      ) : null}
     </div>
   );
 }
