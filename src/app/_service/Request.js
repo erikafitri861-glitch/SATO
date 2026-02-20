@@ -128,7 +128,6 @@ class request {
       }
     }
   };
-
   postDataProdNext = async (data) => {
     try {
       const response = await instance.post(

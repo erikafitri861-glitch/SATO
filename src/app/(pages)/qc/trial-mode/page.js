@@ -109,7 +109,7 @@ export default function page() {
     if (getPIC && PIC === "") {
       setState((prev) => ({ ...prev, PIC: getPIC }));
     }
-    // getDataWO("2511022000");
+    getDataWO("2510021336");
     // getStartBag("2511022000040");
     // //getEndBag("2511022000041");
     // setSelectedReason("Label Broken");
@@ -157,7 +157,7 @@ export default function page() {
 
   const getDataWO = async (WO) => {
     try {
-      const req = await Request.getDataByWO(WO, "trial");
+      const req = await Request.getDataQcVoucherByWo(WO, "trial");
       console.log("getDataByWO", req);
       setState((prev) => ({
         ...prev,

@@ -177,7 +177,7 @@ export default function page() {
 
   const getDataWO = async (WO) => {
     try {
-      const req = await Request.getDataQcVoucherByWo('2510021336', "issue");
+      const req = await Request.getDataByWO(WO, "issue");
       let _dataPrint = { ...dataPrint };
       _dataPrint.WO = WO;
       _dataPrint.Color = req.I_ITEM_CD;
