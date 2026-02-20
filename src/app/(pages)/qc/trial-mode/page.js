@@ -49,7 +49,7 @@ export default function page() {
     Shift: "",
   };
   const initialState = {
-
+    noWo: "",
     Lot: "-",
     Color: "-",
     Bag: "-",
@@ -62,7 +62,7 @@ export default function page() {
   const [
     {
       noWo,
-      noWoLastBag,
+      LastBag,
       colorCode,
       lotNo,
       Lot,
@@ -93,10 +93,8 @@ export default function page() {
 
   const [selectedReason, setSelectedReason] = useState(null);
   const reasonOption = [
-
     { value: "Label Broken", label: "Reprint, Label Broken" },
     { value: "Label Return", label: "Reprint, Label Return" },
-
   ];
 
   useEffect(() => {
@@ -109,7 +107,8 @@ export default function page() {
     if (getPIC && PIC === "") {
       setState((prev) => ({ ...prev, PIC: getPIC }));
     }
-    // getDataWO("2511022000");
+
+    getDataWO("2510021336");
     // getStartBag("2511022000040");
     // //getEndBag("2511022000041");
     // setSelectedReason("Label Broken");
@@ -161,7 +160,7 @@ export default function page() {
       console.log("getDataByWO", req);
       setState((prev) => ({
         ...prev,
-        noWo: WO,
+        getDatabyWo: WO,
         colorCode: req.I_ITEM_CD,
         lotNo: req.I_SCH_LOT_NO,
         kelipatanBag: req.Kelipatan_Bag,
@@ -212,7 +211,7 @@ export default function page() {
       _dataPrint.Reason = selectedReason;
 
       let dataPost = {
-        WO: noWo,
+        WO: getDatabyWo,
         PalletNo: palletNo,
         StartBag: numberStart,
         EndBag: numberEnd,
@@ -244,7 +243,7 @@ export default function page() {
       } else {
         setState((prevState) => ({
           ...prevState,
-          noWo: null,
+          getDatabyWo: null,
           colorCode: "-",
           lotNo: "-",
           numberStart: null,
@@ -363,9 +362,7 @@ export default function page() {
                   <p className="text-xl">:</p>
                 </div>
                 <div className="col-span-6">
-                  <p className="text-xl text-black font-semibold px-3">
-                    {Lot}
-                  </p>
+                  <p className="text-xl text-black font-semibold px-3">{Lot}</p>
                 </div>
               </div>
               <div className="grid grid-cols-12 w-full">
@@ -441,7 +438,7 @@ export default function page() {
             <div className="w-full">
               <ThermalPrinterClient
                 postData={postDataProd}
-                noWo={noWo}
+                getDataByWo={noWo}
                 numberStart={numberStart}
                 numberEnd={numberEnd}
                 isDisabledPrint={isDisabledPrint}
@@ -454,7 +451,7 @@ export default function page() {
                 scanType={buttonScan.scanType}
                 handleScan={handleScan}
                 isStart={isStart}
-              // scanResultDisplay={getScanResultDisplay()}
+                // scanResultDisplay={getScanResultDisplay()}
               />
             ) : null}
           </div>
