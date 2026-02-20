@@ -142,6 +142,7 @@ export default function page() {
       scanResult: null,
     }));
   };
+
   const handleScan = (value) => {
     console.log("handleScan buttonScan.scanType", buttonScan.scanType);
     console.log("handleScan buttonScan.scanType", value);
@@ -170,12 +171,6 @@ export default function page() {
           scanResult: "success",
           isStart: value === "" ? prev.isStart : false,
         };
-
-        if (buttonScan.scanType === "start") {
-          updates.numberStart = getStartBag(value);
-        } else if (buttonScan.scanType === "end") {
-          updates.numberEnd = getEndBag(value);
-        }
 
         return updates;
       });
@@ -230,158 +225,7 @@ export default function page() {
       }
     }
   };
-  const getStartBag = async (data) => {
-    try {
-      const req = await Request.getStartBagByWO(data, "issue");
-      setState((prev) => ({
-        ...prev,
-        numberStart: req.numberBag,
-        statusNumberBag: req.status,
-        palletNo: req.palletNo,
-        dataPrint: _dataPrint,
-      }));
-    } catch (error) {
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
-        toast.error(error.response.data.message, styleToastError);
-      } else if (error.message) {
-        toast.error(error.message, styleToastError);
-      } else if (error.errors) {
-        toast.error(error.errors, styleToastError);
-      } else {
-        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
-      }
-    }
-  };
-  const getEndBag = async (data) => {
-    try {
-      const req = await Request.getEndBagByWO(data, "issue");
-      if (req.status === "OK") {
-        setState((prev) => ({
-          ...prev,
-          numberEnd: req.numberBag,
-          statusNumberBag: req.status,
-          nextBag: req.nextBag,
-          linkNext: "/next",
-        }));
-      } else {
-        //*klo lastbag ubah tombol next menjadi finish
-        //*true itu lastbag
-        setState((prev) => ({
-          ...prev,
-          noWoLastBag: req.WO,
-          numberEnd: req.numberBag,
-          statusNumberBag: req.status,
-          nextBag: "-",
-          LastBagQty: req.lastBagQty,
-          TotalWeight: req.totalWeight,
-          linkNext: "/production",
-        }));
-      }
-    } catch (error) {
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
-        toast.error(error.response.data.message, styleToastError);
-      } else if (error.message) {
-        toast.error(error.message, styleToastError);
-      } else if (error.errors) {
-        toast.error(error.errors, styleToastError);
-      } else {
-        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
-      }
-    }
-  };
 
-  const postDataProd = async () => {
-    try {
-      let _dataPrint = { ...dataPrint };
-      const fullDateStr = fullDateToday();
-      let shift;
-
-      let tanggal = new Date(fullDateStr);
-      let jamTimeScan = tanggal.getHours();
-      if (Number(jamTimeScan) >= 8 && Number(jamTimeScan) < 17) {
-        shift = "1";
-      } else if (Number(jamTimeScan) >= 17 && Number(jamTimeScan) < 24) {
-        shift = "2";
-      } else if (Number(jamTimeScan) >= 0 && Number(jamTimeScan) < 8) {
-        shift = "3";
-      }
-
-      _dataPrint.PalletNo = palletNo;
-      _dataPrint.BagNo = `${String(numberStart).padStart(3, "0")} - ${String(
-        numberEnd,
-      ).padStart(3, "0")}`;
-      _dataPrint.Date = fullDateDayMonthNameYear();
-      _dataPrint.Time = fullDateHourMinutes();
-      _dataPrint.Shift = shift;
-
-      let dataPost = {
-        WO: noWoLastBag ?? noWo,
-        PalletNo: palletNo,
-        StartBag: numberStart,
-        EndBag: numberEnd,
-        DateScan: _dataPrint.Date,
-        TimeScan: _dataPrint.Time,
-        QtyBag: QtyBag,
-        TotalWeight: TotalWeight,
-        Reprint: null,
-        PIC: PIC,
-        Reason: "-",
-        LastBagQty: LastBagQty,
-        Shift: _dataPrint.Shift,
-      };
-
-      const req = await Request.postDataProdNext(dataPost);
-      setState((prev) => ({
-        ...prev,
-        isDisabledPrint: true,
-        dataPrint: _dataPrint,
-      }));
-      if (req.status === "NEXT") {
-        setState((prevState) => ({
-          ...prevState,
-          numberStart: null,
-          numberEnd: null,
-          nextBag: "",
-        }));
-        //   // () => router.push(linkNext)
-      } else {
-        setState((prevState) => ({
-          ...prevState,
-          noWo: null,
-          colorCode: "-",
-          lotNo: "-",
-          numberStart: null,
-          numberEnd: null,
-          nextBag: "",
-        }));
-      }
-
-      //*data yang akan diprint dipassing lewat return dataPost sekalian post data ke DB
-      return _dataPrint;
-    } catch (error) {
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
-        toast.error(error.response.data.message, styleToastError);
-      } else if (error.message) {
-        toast.error(error.message, styleToastError);
-      } else if (error.errors) {
-        toast.error(error.errors, styleToastError);
-      } else {
-        toast.error("Terjadi kesalahan dalam permintaan.", styleToastError);
-      }
-    }
-  };
   console.log(typeof numberStart, typeof numberEnd);
   return (
     <div className="bg-white min-h-screen relative">
