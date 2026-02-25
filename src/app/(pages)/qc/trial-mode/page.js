@@ -108,7 +108,10 @@ export default function page() {
       setState((prev) => ({ ...prev, PIC: getPIC }));
     }
 
+    //*buat test
+    //*hardcode WO 
     getDataWO("2510021336");
+    getDataWO("2602022831");
     // getStartBag("2511022000040");
     // //getEndBag("2511022000041");
     // setSelectedReason("Label Broken");
@@ -117,7 +120,7 @@ export default function page() {
 
   const handleButtonScan = (status, attribute) => {
     setState((prev) => ({
-      ...prev,
+  ...prev,
       buttonScan: { isOpen: status, scanType: attribute },
       isStart: status,
       hasilScanNumber: "",
@@ -156,18 +159,29 @@ export default function page() {
 
   const getDataWO = async (WO) => {
     try {
-      const req = await Request.getDataByWO(WO, "trial");
-      console.log("getDataByWO", req);
+      const trialData = {
+      WO: "2602022831",
+      Color: "8K-X5051",
+      Lot: "A62TS061",
+      Bag: "241-280",
+      palletNo: 7,
+      NGBag: 0,
+      OKBag: 40,
+      TotalWeight: 1000,
+    };
+      console.log("TRIAL MODE DATA", trialData);
+      
       setState((prev) => ({
-        ...prev,
-        getDatabyWo: WO,
-        colorCode: req.I_ITEM_CD,
-        lotNo: req.I_SCH_LOT_NO,
-        kelipatanBag: req.Kelipatan_Bag,
-        QtyBag: req.LOT_QTY,
-        TotalWeight: req.I_PO_QTY,
-        LastBagQty: req.LOT_QTY,
-      }));
+      ...prev,
+      ScanQR: trialData.WO,
+      Color: trialData.Color,
+      Lot: trialData.Lot,
+      Bag: trialData.Bag,
+      palletNo: trialData.palletNo,
+      NGBag: trialData.NGBag,
+      OKBag: trialData.OKBag,
+      TotalWeight: trialData.TotalWeight,
+    }));
     } catch (error) {
       if (
         error.response &&
@@ -428,6 +442,23 @@ export default function page() {
                   {OKBag !== "-" ? (
                     <p className="text-xl text-black font-semibold px-3">
                       {OKBag}
+                    </p>
+                  ) : (
+                    <p className="text-xl text-black font-semibold px-3">-</p>
+                  )}
+                  </div>
+              </div>
+              <div className="grid grid-cols-12 w-full">
+                <div className="col-span-5">
+                  <p className="text-xl">Total W</p>
+                </div>
+                <div className="col-span-1">
+                  <p className="text-xl">:</p>
+                </div>
+                <div className="col-span-6">
+                  {OKBag !== "-" ? (
+                    <p className="text-xl text-black font-semibold px-3">
+                      {TotalWeight}
                     </p>
                   ) : (
                     <p className="text-xl text-black font-semibold px-3">-</p>

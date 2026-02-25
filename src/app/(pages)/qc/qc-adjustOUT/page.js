@@ -81,7 +81,7 @@ export default function page() {
     {
       noWo,
       WO,
-      lot,
+      Lot,
       Color,
       LastBag,
       TotalBefore,
