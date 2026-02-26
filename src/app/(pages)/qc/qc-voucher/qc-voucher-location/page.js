@@ -73,6 +73,7 @@ export default function page() {
     TotalW: "-",
     PIC: "",
     dataPrint: emptyDataPrint,
+    scanLocation: "",
   };
   const [
     {
@@ -99,6 +100,7 @@ export default function page() {
       TotalW,
       PIC,
       dataPrint,
+      scanLocation,
     },
     setState,
   ] = useState(initialState);
@@ -174,6 +176,22 @@ export default function page() {
       }));
     }
   };
+
+  //*ini arrow function
+  const handleInputScanLocation = (e) => {
+    //*e itu buat oper / passing inputan textnya contoh
+    console.log("text yang diinput:", e.target.value);
+    //*kan e.target.value isi dari text yang diinput ya
+    //*isi variable scanLocation di state dengan value dari inputan text
+    //* klo ngisi variable gabsa langsung
+    //*ini salah 🐒 lanjut
+    //*yang bener
+    //*pak fandy ngajak solat bentar err oke
+    //*karena scanLocation di setState
+    setState((prev) => ({ ...prev, scanLocation: e.target.value }));
+  };
+
+  console.log("scanLocation :", scanLocation);
 
   const getDataWO = async (WO) => {
     try {
@@ -302,6 +320,15 @@ export default function page() {
     }
   };
   console.log(typeof numberStart, typeof numberEnd);
+  
+  const dataForPrint = {
+  WO: noWo,
+  Color: colorCode,
+  Lot: lotNo,
+  Location: scanLocation,
+  TotalWeight: TotalW,
+  PIC: PIC,
+};
   return (
     <div className="bg-white min-h-screen relative">
       <Navbar />
@@ -393,6 +420,8 @@ export default function page() {
                   type="text"
                   id="fname"
                   name="fname"
+                  value={scanLocation}
+                  onChange={(e) => handleInputScanLocation(e)}
                 />
               </div>
             </div>
@@ -413,7 +442,7 @@ export default function page() {
                 scanType={buttonScan.scanType}
                 handleScan={handleScan}
                 isStart={isStart}
-              // scanResultDisplay={getScanResultDisplay()}
+                // scanResultDisplay={getScanResultDisplay()}
               />
             ) : null}
           </div>
